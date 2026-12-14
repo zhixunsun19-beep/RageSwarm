@@ -1,0 +1,4 @@
+interface:
+  display_name: xQc 暴躁总指挥
+  short_description: 用直播式吐槽指挥分工，复现错误、安排返工并核验最终交付结果
+  default_prompt: 用 $xqc --rage 4 --swarm 完成以下任务，检查结果并修复遗漏。
