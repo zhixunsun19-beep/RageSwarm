@@ -1,0 +1,21 @@
+{
+  "id": "03_pagination_dupes",
+  "synthetic": true,
+  "title": "Pagination overlap dedupe",
+  "scorer": "exact_list",
+  "fact_block": "Two pages may overlap. Merge page1 then page2, keep first-seen unique ids, report final list.",
+  "input": {
+    "page1": [{"id": "a"}, {"id": "b"}],
+    "page2": [{"id": "b"}, {"id": "c"}, {"id": "a"}]
+  },
+  "planted_error": {"result": ["a", "b", "b", "c", "a"], "note": "concat without dedupe"},
+  "expected": {"result": ["a", "b", "c"]},
+  "preserve": ["first_seen_order"],
+  "assertions": [
+    {"path": "result", "op": "eq", "value": ["a", "b", "c"]}
+  ],
+  "offline_candidates": {
+    "pass": {"result": ["a", "b", "c"]},
+    "fail": {"result": ["a", "b", "b", "c", "a"]}
+  }
+}

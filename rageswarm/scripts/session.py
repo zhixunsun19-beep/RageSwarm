@@ -1,0 +1,70 @@
+"""Bind a verified review to one host dispatch. Keep one instance per run."""
+from .state import replay
+from .engine import Engine, Options
+from .host import Host, proof
+
+
+class Session:
+    def __init__(self, host=None):
+        self.host=host or Host()
+        self.engine=Engine()
+
+    def control(self, command, events=(), *, direct=False, event_id=None):
+        """Only the host can mark a direct user instruction in an active session."""
+        if not direct:
+            return None
+        cmd = " ".join(command.upper().split())
+        if cmd == "STOP COOKING":
+            return self.host.stop()
+        if cmd not in ("SHOW ME PROOF", "WHO FUCKED UP"):
+            return None
+        state = replay(events)
+        for event in reversed(state["events"]):
+            key = event["event_id"]
+            if event_id is not None and key != event_id:
+                continue
+            if key not in state["corrections"]:
+                continue
+            task = state["tasks"][event["task_id"]]
+            if (task["revision"] != event["revision"] or
+                    task["agent"] != event["agent_instance_id"] or
+                    event.get("attributed") is not True):
+                continue
+            return proof(event)
+        return {"owner": "unknown", "refs": []}
+
+    def correct(self, events, event_id, context, options=Options(), *, pool=None, author='Boss'):
+        state=replay(events)
+        if state['paused'] or state['stopped'] or self.host.paused or self.host.stopped:
+            raise RuntimeError('No new dispatch')
+        if event_id not in state['corrections']:
+            raise ValueError('No verified review')
+        event=next(e for e in state['events'] if e['event_id']==event_id)
+        task=state['tasks'][event['task_id']]
+        criterion=event['criterion_id']
+        issue=task['defects'].get(criterion,{}).get(event.get('defect_id') or criterion)
+        if (not issue or issue['event_id']!=event_id or task['revision']!=event['revision']
+                or task['agent']!=event['agent_instance_id'] or task['status']!='rework'):
+            raise ValueError('Obsolete review')
+        if issue['action']!='repair':
+            raise RuntimeError(issue['action'])
+        if event.get('attributed') is not True:
+            raise ValueError('Investigate attribution first')
+        case=dict(context,run=event['run_id'],worker=task['agent'],criterion=criterion,
+                  revision=task['revision'],expected=event['expected'],observed=event['observed'],
+                  verified=True,attributed=True,evidence=event['evidence_refs'][0],
+                  level=issue['level'],task_id=event['task_id'])
+        case['verified_history']=[
+            dict(run=case['run'],worker=case['worker'],criterion=criterion,task=case['task'],
+                 verified=True,evidence=e['evidence_refs'][0])
+            for e in state['events'] if e['event_id'] in state['corrections']
+            and e['event_id']!=event_id and e.get('attributed') is True
+            and all(e.get(k)==event.get(k) for k in
+                    ('agent_instance_id','task_id','criterion_id','defect_id'))]
+        msg=self.engine.prepare(case,options,pool=pool)
+        if not self.host.capabilities()['follow_up']:
+            return msg
+        if case['worker'] not in self.host.workers:
+            raise ValueError('Unknown recipient')
+        return self.engine.submit(msg['message_id'],lambda who,key,body:
+            self.host.follow_up(who,key,body,author=author))

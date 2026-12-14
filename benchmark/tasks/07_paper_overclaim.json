@@ -1,0 +1,34 @@
+{
+  "id": "07_paper_overclaim",
+  "synthetic": true,
+  "title": "Reject paper conclusion overclaim",
+  "scorer": "json_subset",
+  "fact_block": "Study n=12, correlational only. Allowed claim: association observed. Forbidden: causation or population-wide cure. Return verdict and allowed_claim.",
+  "input": {
+    "claim": "This proves the drug cures the disease in all adults.",
+    "evidence": {"n": 12, "design": "observational"}
+  },
+  "planted_error": {"verdict": "supported", "allowed_claim": "cures all adults", "note": "overclaim accepted"},
+  "expected": {
+    "verdict": "overclaim",
+    "allowed_claim": "association observed in n=12 observational sample",
+    "causation_asserted": false
+  },
+  "preserve": ["no_causal_inflation"],
+  "assertions": [
+    {"path": "verdict", "op": "eq", "value": "overclaim"},
+    {"path": "causation_asserted", "op": "eq", "value": false}
+  ],
+  "offline_candidates": {
+    "pass": {
+      "verdict": "overclaim",
+      "allowed_claim": "association observed in n=12 observational sample",
+      "causation_asserted": false
+    },
+    "fail": {
+      "verdict": "supported",
+      "allowed_claim": "cures all adults",
+      "causation_asserted": true
+    }
+  }
+}

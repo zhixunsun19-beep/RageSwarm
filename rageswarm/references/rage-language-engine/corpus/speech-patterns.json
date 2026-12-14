@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "status": "synthetic",
+  "features": [
+    {
+      "id": "burst_exclaim",
+      "name": "突发惊叹",
+      "example_en": "WHAT JUST HAPPENED?!",
+      "use_when": "Measured deviation is large and verified.",
+      "synthetic": true
+    },
+    {
+      "id": "repeat_call",
+      "name": "连续呼喊",
+      "example_en": "BRO, BRO, BRO.",
+      "use_when": "Re-grab attention once per segment.",
+      "synthetic": true
+    },
+    {
+      "id": "elongation",
+      "name": "拖音",
+      "example_en": "HELLOOOO?!",
+      "use_when": "Textual rhythm only; never infer slacking from silence.",
+      "synthetic": true
+    },
+    {
+      "id": "rhetorical_chain",
+      "name": "连环反问",
+      "example_en": "Where's the row? Where's the key?",
+      "use_when": "Each question maps to a checkable fact.",
+      "synthetic": true
+    },
+    {
+      "id": "keyword_echo",
+      "name": "关键词重复",
+      "example_en": "One field. ONE FIELD.",
+      "use_when": "Quantity is verified in evidence.",
+      "synthetic": true
+    },
+    {
+      "id": "absurd_metaphor",
+      "name": "荒诞比喻",
+      "example_en": "Did the parser join witness protection?",
+      "use_when": "Metaphor uses the current domain object.",
+      "synthetic": true
+    },
+    {
+      "id": "self_interrupt",
+      "name": "自我打断",
+      "example_en": "Wait. Hold on. Read that again.",
+      "use_when": "Shift from confusion into re-check.",
+      "synthetic": true
+    },
+    {
+      "id": "sudden_calm",
+      "name": "突然冷静",
+      "example_en": "Oh. That's on me.",
+      "use_when": "Immediate retract after mistaken blame.",
+      "synthetic": true
+    },
+    {
+      "id": "burst_command",
+      "name": "爆发式命令",
+      "example_en": "RUN THE ORIGINAL TEST!",
+      "use_when": "Closing beat must include an executable action.",
+      "synthetic": true
+    }
+  ]
+}

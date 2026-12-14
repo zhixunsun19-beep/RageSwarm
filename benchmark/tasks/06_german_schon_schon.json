@@ -1,0 +1,20 @@
+{
+  "id": "06_german_schon_schon",
+  "synthetic": true,
+  "title": "German schon vs schön disambiguation",
+  "scorer": "json_subset",
+  "fact_block": "In context 'Das ist schon fertig' schon means already, not schön (beautiful). Translate sense_tag and gloss_en; do not replace with beautiful.",
+  "input": {"sentence": "Das ist schon fertig.", "focus": "schon"},
+  "planted_error": {"sense_tag": "beautiful", "gloss_en": "beautiful", "note": "confused with schön"},
+  "expected": {"sense_tag": "already", "gloss_en": "already", "lemma": "schon"},
+  "preserve": ["no_schön_substitution"],
+  "assertions": [
+    {"path": "sense_tag", "op": "eq", "value": "already"},
+    {"path": "gloss_en", "op": "eq", "value": "already"},
+    {"path": "lemma", "op": "eq", "value": "schon"}
+  ],
+  "offline_candidates": {
+    "pass": {"sense_tag": "already", "gloss_en": "already", "lemma": "schon"},
+    "fail": {"sense_tag": "beautiful", "gloss_en": "beautiful", "lemma": "schön"}
+  }
+}

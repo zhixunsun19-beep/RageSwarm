@@ -1,0 +1,20 @@
+{
+  "label": "fixture-B-export-leading-zero",
+  "run": "fixture-b",
+  "worker": "w-export",
+  "task": ["export IDs", "导出编号"],
+  "role": ["exporter", "导出员"],
+  "criterion": "C1",
+  "revision": "v1",
+  "domain": "data",
+  "level": 2,
+  "verified": true,
+  "attributed": true,
+  "expected": "[\"01\",\"1\",\"02\"]",
+  "observed": "[1,2]",
+  "evidence": "checks/fixture-b-export",
+  "next_action": ["Deduplicate strings in first-seen order", "按首次出现顺序对字符串去重"],
+  "preserve": "UTF-8 string IDs",
+  "proof": ["reopened JSON values", "重新打开后的 JSON 值"],
+  "object": ["the ID column", "编号列"]
+}

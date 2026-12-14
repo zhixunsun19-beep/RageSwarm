@@ -1,0 +1,10 @@
+{"event_id":"a1","kind":"task.assigned","run_id":"demo","task_id":"export","agent_instance_id":"w1","revision":"v1","files":["src/export.py"],"criteria":["C1"],"role":"Worker"}
+{"event_id":"s1","kind":"worker.started","run_id":"demo","task_id":"export","agent_instance_id":"w1","revision":"v1"}
+{"event_id":"r1","kind":"worker.result","run_id":"demo","task_id":"export","agent_instance_id":"w1","revision":"v1"}
+{"event_id":"f1","kind":"review.failed","run_id":"demo","task_id":"export","agent_instance_id":"w1","revision":"v1","criterion_id":"C1","defect_id":"D1","verified":true,"evidence_refs":["checks/1"],"reviewed":true}
+{"event_id":"r2","kind":"worker.result","run_id":"demo","task_id":"export","agent_instance_id":"w1","revision":"v2"}
+{"event_id":"f2","kind":"review.failed","run_id":"demo","task_id":"export","agent_instance_id":"w1","revision":"v2","criterion_id":"C1","defect_id":"D1","verified":true,"evidence_refs":["checks/2"],"reviewed":true}
+{"event_id":"r3","kind":"worker.result","run_id":"demo","task_id":"export","agent_instance_id":"w1","revision":"v3"}
+{"event_id":"f3","kind":"review.failed","run_id":"demo","task_id":"export","agent_instance_id":"w1","revision":"v3","criterion_id":"C1","defect_id":"D1","verified":true,"evidence_refs":["checks/3"],"reviewed":true}
+{"event_id":"r4","kind":"worker.result","run_id":"demo","task_id":"export","agent_instance_id":"w1","revision":"v4"}
+{"event_id":"f4","kind":"review.failed","run_id":"demo","task_id":"export","agent_instance_id":"w1","revision":"v4","criterion_id":"C1","defect_id":"D1","verified":true,"evidence_refs":["checks/4"],"reviewed":true}

@@ -1,0 +1,20 @@
+{
+  "label": "fixture-A-research-metric-swap",
+  "run": "fixture-a",
+  "worker": "w-research",
+  "task": ["summarize coding-speed claim", "综述编程速度结论"],
+  "role": ["researcher", "研究员"],
+  "criterion": "C-speed",
+  "revision": "v1",
+  "domain": "research",
+  "level": 2,
+  "verified": true,
+  "attributed": true,
+  "expected": "accuracy-only outcomes",
+  "observed": "claimed 4% coding speed gain",
+  "evidence": "checks/fixture-a-table",
+  "next_action": ["Pull original outcome measures and remove speed claim", "核对原始指标并删除提速结论"],
+  "preserve": "percent vs percentage points",
+  "proof": ["table locus and corrected sentence", "原表位置与改正句"],
+  "object": ["the accuracy table", "正确率表"]
+}

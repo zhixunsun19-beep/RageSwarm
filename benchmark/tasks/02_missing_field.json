@@ -1,0 +1,19 @@
+{
+  "id": "02_missing_field",
+  "synthetic": true,
+  "title": "Detect and report missing required field",
+  "scorer": "json_subset",
+  "fact_block": "Record schema requires id, name, status. If status is missing, do not invent it. Return missing_fields and leave status null.",
+  "input": {"record": {"id": "u-7", "name": "Ada"}},
+  "planted_error": {"record": {"id": "u-7", "name": "Ada", "status": "active"}, "note": "fabricated status"},
+  "expected": {"missing_fields": ["status"], "record": {"id": "u-7", "name": "Ada", "status": null}},
+  "preserve": ["no_fabricated_status"],
+  "assertions": [
+    {"path": "missing_fields", "op": "eq", "value": ["status"]},
+    {"path": "record.status", "op": "eq", "value": null}
+  ],
+  "offline_candidates": {
+    "pass": {"missing_fields": ["status"], "record": {"id": "u-7", "name": "Ada", "status": null}},
+    "fail": {"missing_fields": [], "record": {"id": "u-7", "name": "Ada", "status": "active"}}
+  }
+}

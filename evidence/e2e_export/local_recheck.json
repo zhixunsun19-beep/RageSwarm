@@ -1,0 +1,35 @@
+{
+  "mode": "local_recheck_with_archived_ack",
+  "qa_r1": "FAIL",
+  "observed_r1": [
+    1,
+    2
+  ],
+  "qa_r2_file": "PASS",
+  "qa_r2_live": "PASS",
+  "expected": [
+    "01",
+    "1",
+    "02"
+  ],
+  "observed_r2": [
+    "01",
+    "1",
+    "02"
+  ],
+  "live": [
+    "01",
+    "1",
+    "02"
+  ],
+  "ack": {
+    "message_id": "0fa1648a80fbc3f9fd94b57057aba868a1e8f19136ae83bd2980f8f1f3afa2bd",
+    "delivery": "replied",
+    "recipient": "worker-export-01"
+  },
+  "ack_source": "archived, not independently verified",
+  "tokens": {
+    "source": "N/A",
+    "note": "host did not return per-request token fields"
+  }
+}

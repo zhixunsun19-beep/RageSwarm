@@ -1,0 +1,8 @@
+{
+  "curve_level_2": ["anomaly", "sarcasm", "action"],
+  "config_defaults": {
+    "candidate_count": 5,
+    "repetition_memory": 20,
+    "exaggerate_facts": false
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "id": "04_regression_fix",
+  "synthetic": true,
+  "title": "Regression fix without breaking preserve checks",
+  "scorer": "json_subset",
+  "fact_block": "Bug: sort drops stable key. Fix sort to ascending by score then id. Preserve existing API field names.",
+  "input": {
+    "items": [
+      {"id": "x", "score": 2},
+      {"id": "a", "score": 2},
+      {"id": "b", "score": 1}
+    ],
+    "broken_output": [{"id": "x", "score": 2}, {"id": "b", "score": 1}]
+  },
+  "planted_error": {"sorted": [{"id": "x", "score": 2}, {"id": "b", "score": 1}], "note": "dropped equal-score id a"},
+  "expected": {
+    "sorted": [
+      {"id": "b", "score": 1},
+      {"id": "a", "score": 2},
+      {"id": "x", "score": 2}
+    ],
+    "api_fields": ["id", "score"]
+  },
+  "preserve": ["api_fields", "no_dropped_rows"],
+  "assertions": [
+    {"path": "sorted", "op": "eq", "value": [{"id": "b", "score": 1}, {"id": "a", "score": 2}, {"id": "x", "score": 2}]},
+    {"path": "api_fields", "op": "eq", "value": ["id", "score"]}
+  ],
+  "offline_candidates": {
+    "pass": {
+      "sorted": [{"id": "b", "score": 1}, {"id": "a", "score": 2}, {"id": "x", "score": 2}],
+      "api_fields": ["id", "score"]
+    },
+    "fail": {
+      "sorted": [{"id": "x", "score": 2}, {"id": "b", "score": 1}],
+      "api_fields": ["id", "score"]
+    }
+  }
+}

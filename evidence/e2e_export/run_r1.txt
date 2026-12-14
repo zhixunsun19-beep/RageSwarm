@@ -1,0 +1,6 @@
+$ python dedupe_ids.py
+[1, 2]
+
+input: ["01","1","01","02"]
+output: [1, 2]
+note: FIXTURE planted bug — int coercion drops leading zeros; "01" and "1" collapse to 1

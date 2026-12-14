@@ -1,0 +1,3 @@
+{"event_id":"u-a","kind":"usage.recorded","run_id":"demo","source":"fixture","request_id":"A","agent":"w1","input":100,"output":20,"scope":"request"}
+{"event_id":"u-b","kind":"usage.recorded","run_id":"demo","source":"fixture","request_id":"B","agent":"w2","input":50,"output":10,"scope":"request"}
+{"event_id":"u-a-replay","kind":"usage.recorded","run_id":"demo","source":"fixture","request_id":"A","agent":"w1","input":100,"output":20,"scope":"request"}
