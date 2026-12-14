@@ -1,0 +1,19 @@
+{
+  "id": "05_math_branch",
+  "synthetic": true,
+  "title": "Math branch: divide with zero guard",
+  "scorer": "json_subset",
+  "fact_block": "Compute rate = hits/attempts. If attempts is 0, rate must be null (not 0). Return hits, attempts, rate.",
+  "input": {"hits": 3, "attempts": 0},
+  "planted_error": {"hits": 3, "attempts": 0, "rate": 0, "note": "coerced zero denominator to 0"},
+  "expected": {"hits": 3, "attempts": 0, "rate": null},
+  "preserve": ["null_not_zero_on_div0"],
+  "assertions": [
+    {"path": "rate", "op": "eq", "value": null},
+    {"path": "attempts", "op": "eq", "value": 0}
+  ],
+  "offline_candidates": {
+    "pass": {"hits": 3, "attempts": 0, "rate": null},
+    "fail": {"hits": 3, "attempts": 0, "rate": 0}
+  }
+}

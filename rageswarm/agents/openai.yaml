@@ -1,0 +1,6 @@
+interface:
+  display_name: "RageSwarm"
+  short_description: "Run a crew, verify defects and demand evidence-backed fixes"
+  default_prompt: "Use $rageswarm --swarm to check my deliverable against its original requirements."
+policy:
+  allow_implicit_invocation: false

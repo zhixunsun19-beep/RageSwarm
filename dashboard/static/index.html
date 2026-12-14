@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>RageSwarm Dashboard</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content / 跳到内容</a>
+
+    <header class="topbar" role="banner">
+      <div class="topbar-inner">
+        <div class="brand">
+          <h1>RageSwarm</h1>
+          <div class="meta-row">
+            <span
+              id="mode-badge"
+              class="badge"
+              data-mode="sample"
+              role="status"
+              aria-live="polite"
+            >
+              SAMPLE REPLAY / 样例回放
+            </span>
+            <span id="updated-at" class="muted">Last update: —</span>
+            <span id="active-task" class="muted">Active task: —</span>
+          </div>
+        </div>
+        <div class="controls" aria-label="Run controls">
+          <button id="btn-pause" type="button" disabled aria-disabled="true">
+            Pause new dispatch / 暂停新增派单
+          </button>
+          <button id="btn-stop" type="button" disabled aria-disabled="true">
+            Stop / 停止
+          </button>
+          <p id="control-hint" class="control-hint" role="note"></p>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="panel" aria-labelledby="overview-title">
+        <h2 id="overview-title">Overview / 概览</h2>
+        <div id="overview" class="overview-grid"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="employees-title">
+        <h2 id="employees-title">Employees / 员工</h2>
+        <div id="employees" class="list" role="listbox" aria-label="Employees"></div>
+      </section>
+
+      <div class="layout-split">
+        <section class="panel" aria-labelledby="timeline-title">
+          <h2 id="timeline-title">Timeline / 时间线</h2>
+          <div class="filters" role="group" aria-label="Timeline filters">
+            <label>
+              Employee
+              <select id="filter-agent">
+                <option value="">All</option>
+              </select>
+            </label>
+            <label>
+              Kind
+              <select id="filter-kind">
+                <option value="">All</option>
+              </select>
+            </label>
+            <label>
+              Task
+              <select id="filter-task">
+                <option value="">All</option>
+              </select>
+            </label>
+          </div>
+          <ol id="timeline" class="list"></ol>
+        </section>
+
+        <section class="panel" aria-labelledby="evidence-title">
+          <h2 id="evidence-title">Evidence / 证据</h2>
+          <div id="evidence" class="evidence-card">
+            <p class="empty">Select a defect or event to inspect evidence.</p>
+          </div>
+        </section>
+      </div>
+
+      <footer class="panel token-footer" aria-labelledby="token-title">
+        <h2 id="token-title">Tokens / 用量</h2>
+        <div id="tokens" class="token-grid"></div>
+        <p id="token-note" class="muted"></p>
+      </footer>
+    </main>
+
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>

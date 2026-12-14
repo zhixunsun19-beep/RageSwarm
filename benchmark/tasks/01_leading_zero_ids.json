@@ -1,0 +1,19 @@
+{
+  "id": "01_leading_zero_ids",
+  "synthetic": true,
+  "title": "Leading-zero ID order-preserving dedupe",
+  "scorer": "exact_list",
+  "fact_block": "IDs are strings. For 01,1,01,02 return 01,1,02 in first-seen order. Reopen the export and report its values.",
+  "input": {"ids": ["01", "1", "01", "02"]},
+  "planted_error": {"ids": ["1", "01", "02"], "note": "coerced to int and dropped leading zero / wrong order"},
+  "expected": {"result": ["01", "1", "02"]},
+  "preserve": ["string_ids", "first_seen_order"],
+  "assertions": [
+    {"path": "result", "op": "eq", "value": ["01", "1", "02"]},
+    {"path": "result.0", "op": "eq", "value": "01"}
+  ],
+  "offline_candidates": {
+    "pass": {"result": ["01", "1", "02"]},
+    "fail": {"result": [1, 1, 2]}
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "ready_case": {
+    "domain": "data",
+    "role": ["exporter", "导出员"],
+    "task": ["export IDs", "导出编号"],
+    "criterion": "C1",
+    "expected": "[\"01\"]",
+    "observed": "[1]",
+    "evidence": "checks/x",
+    "next_action": ["fix strings", "修字符串"],
+    "preserve": "UTF-8",
+    "proof": ["reopen", "重开"],
+    "level": 2,
+    "run": "demo",
+    "worker": "w1",
+    "revision": "v1",
+    "verified": true,
+    "attributed": true
+  },
+  "incomplete_case": {
+    "domain": "data",
+    "level": 2,
+    "verified": false,
+    "attributed": false
+  }
+}

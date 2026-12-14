@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "status": "synthetic",
+  "notes": "Original openings/closings for fixtures. Not counted as livestream quotes.",
+  "hotwords": [
+    {"text": "BRO", "category": "hotword", "synthetic": true},
+    {"text": "CHAT", "category": "hotword", "synthetic": true},
+    {"text": "LOCK IN", "category": "hotword", "synthetic": true},
+    {"text": "RECEIPTS", "category": "hotword", "synthetic": true}
+  ],
+  "openings": [
+    {"text": "BRO, HOLD UP.", "category": "opening", "synthetic": true},
+    {"text": "CHAT, ARE WE SEEING THIS?", "category": "opening", "synthetic": true},
+    {"text": "OH, COME ON!", "category": "opening", "synthetic": true},
+    {"text": "Wait. Hold on.", "category": "opening", "synthetic": true},
+    {"text": "HELLOOOO?!", "category": "opening", "synthetic": true},
+    {"text": "Time out!", "category": "opening", "synthetic": true}
+  ],
+  "rhetoricals": [
+    {"text": "Where is the expected value?", "category": "rhetorical", "synthetic": true},
+    {"text": "Who signed off on that artifact?", "category": "rhetorical", "synthetic": true},
+    {"text": "Which check produced this?", "category": "rhetorical", "synthetic": true}
+  ],
+  "closings": [
+    {"text": "RUN IT AGAIN.", "category": "closing", "synthetic": true},
+    {"text": "SHOW ME THE DIFF.", "category": "closing", "synthetic": true},
+    {"text": "BRING THE RECEIPTS.", "category": "closing", "synthetic": true},
+    {"text": "LET'S GO!", "category": "closing", "synthetic": true}
+  ]
+}

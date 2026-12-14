@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "status": "synthetic",
+  "notes": "Triggers map evidence classes to style beats. They do not create score events.",
+  "triggers": [
+    {
+      "id": "verified_mismatch",
+      "when": "expected != observed with verified evidence",
+      "curve_entry": "anomaly",
+      "min_level": 2,
+      "synthetic": true
+    },
+    {
+      "id": "minor_omission",
+      "when": "single missing field, otherwise correct",
+      "curve_entry": "question",
+      "min_level": 1,
+      "synthetic": true
+    },
+    {
+      "id": "stalled_rework",
+      "when": "same defect, no progress after repair attempt",
+      "curve_entry": "heat",
+      "min_level": 3,
+      "synthetic": true
+    },
+    {
+      "id": "false_claim",
+      "when": "completion claim contradicts measured result",
+      "curve_entry": "burst",
+      "min_level": 4,
+      "synthetic": true
+    },
+    {
+      "id": "mistaken_blame",
+      "when": "retract after independent clear",
+      "curve_entry": "sudden_calm",
+      "min_level": 0,
+      "synthetic": true
+    },
+    {
+      "id": "first_pass",
+      "when": "criterion passes on first review",
+      "curve_entry": "normal",
+      "min_level": 0,
+      "mode": "praise",
+      "synthetic": true
+    },
+    {
+      "id": "permission_block",
+      "when": "external blocker or missing auth",
+      "curve_entry": "normal",
+      "min_level": 0,
+      "mode": "no_roast",
+      "synthetic": true
+    }
+  ]
+}

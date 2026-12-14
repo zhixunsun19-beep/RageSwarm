@@ -1,0 +1,18 @@
+{
+  "qa": "FAIL",
+  "expected": [
+    "01",
+    "1",
+    "02"
+  ],
+  "observed": [
+    1,
+    2
+  ],
+  "message_id": "0fa1648a80fbc3f9fd94b57057aba868a1e8f19136ae83bd2980f8f1f3afa2bd",
+  "delivery": "not_sent",
+  "body_en": "Hellooo?! Damn it! worker-export-01 (Worker) · dedupe ID strings preserving leading zeros · C1 @ fixture-r1 Expected 01,1,02. Got [1, 2] [evidence/e2e_export/result_r1.json]. Did the ID column moonlight as a magician? Trace int() coercion; keep IDs as strings; first-seen unique order. Preserve input order and string form. Rerun C1 and return result_r2.json with output [\"01\",\"1\",\"02\"] after reopen.",
+  "body_zh": "喂喂喂？！ 该死！ worker-export-01 (Worker) · 按字符串去重并保留前导零 · C1 @ fixture-r1 预期 01,1,02，实测 [1, 2] [evidence/e2e_export/result_r1.json]。 编号列去兼职当魔术师了？ 追查 int() 强制转换；ID 保持字符串；按首次出现去重保序。保留 输入顺序与字符串形态。重跑 C1，交回 result_r2.json 输出 [\"01\",\"1\",\"02\"] 并复跑证明。",
+  "display": "Hellooo?! Damn it! worker-export-01 (Worker) · dedupe ID strings preserving leading zeros · C1 @ fixture-r1 Expected 01,1,02. Got [1, 2] [evidence/e2e_export/result_r1.json]. Did the ID column moonlight as a magician? Trace int() coercion; keep IDs as strings; first-seen unique order. Preserve input order and string form. Rerun C1 and return result_r2.json with output [\"01\",\"1\",\"02\"] after reopen.\n喂喂喂？！ 该死！ worker-export-01 (Worker) · 按字符串去重并保留前导零 · C1 @ fixture-r1 预期 01,1,02，实测 [1, 2] [evidence/e2e_export/result_r1.json]。 编号列去兼职当魔术师了？ 追查 int() 强制转换；ID 保持字符串；按首次出现去重保序。保留 输入顺序与字符串形态。重跑 C1，交回 result_r2.json 输出 [\"01\",\"1\",\"02\"] 并复跑证明。",
+  "level": 2
+}

@@ -1,0 +1,6 @@
+$ python dedupe_ids.py
+['01', '1', '02']
+
+input: ["01","1","01","02"]
+output: ["01","1","02"]
+fix: keep IDs as strings; first-seen unique; no int() coercion
