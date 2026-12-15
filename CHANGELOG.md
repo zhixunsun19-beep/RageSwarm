@@ -1,3 +1,9 @@
+## 0.2.2
+
+- Default proof queries target the latest failed review. Unknown or obsolete attribution never falls back to another worker. Pass event_id to inspect an earlier review.
+- Distinguish defects sharing a criterion and evidence reference while deduplicating repeated sends for the same defect.
+- Ignore repeated results for the same task, writer and revision without clearing rework or blocked status. Submit a new revision for a repair.
+
 ## 0.2.1 — Local candidate
 
 - Require submitted, verified revisions. Invalidate earlier checks on replacement or handoff.

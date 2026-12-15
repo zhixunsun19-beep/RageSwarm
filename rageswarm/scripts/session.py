@@ -23,13 +23,17 @@ class Session:
             key = event["event_id"]
             if event_id is not None and key != event_id:
                 continue
-            if key not in state["corrections"]:
+            # Select the latest failure before checking attribution. A missing
+            # verdict must never redirect the query to an unrelated worker.
+            if event["kind"] != "review.failed":
                 continue
+            if key not in state["corrections"]:
+                break
             task = state["tasks"][event["task_id"]]
             if (task["revision"] != event["revision"] or
                     task["agent"] != event["agent_instance_id"] or
                     event.get("attributed") is not True):
-                continue
+                break
             return proof(event)
         return {"owner": "unknown", "refs": []}
 
@@ -53,7 +57,8 @@ class Session:
         case=dict(context,run=event['run_id'],worker=task['agent'],criterion=criterion,
                   revision=task['revision'],expected=event['expected'],observed=event['observed'],
                   verified=True,attributed=True,evidence=event['evidence_refs'][0],
-                  level=issue['level'],task_id=event['task_id'])
+                  level=issue['level'],task_id=event['task_id'],
+                  defect_id=event.get('defect_id') or criterion)
         case['verified_history']=[
             dict(run=case['run'],worker=case['worker'],criterion=criterion,task=case['task'],
                  verified=True,evidence=e['evidence_refs'][0])

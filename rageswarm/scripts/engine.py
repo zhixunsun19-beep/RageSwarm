@@ -277,7 +277,12 @@ class Engine:
 
     def prepare(self, case, options=Options(), *, seed=None, pool=None):
         key = tuple(clean(case[k]) for k in ("run", "worker")) + (digest(case.get("task_id", case["task"])),)
-        mid = digest([key, case["criterion"], case["revision"], case["evidence"]])
+        identity = [key, case["criterion"], case["revision"], case["evidence"]]
+        # Preserve existing receipt keys for reviews without a distinct defect.
+        defect = case.get("defect_id")
+        if defect and defect != case["criterion"]:
+            identity.append(defect)
+        mid = digest(identity)
         if mid not in self.messages:
             seed = seed if seed is not None else mid
             recent = list(self.recent[key])
