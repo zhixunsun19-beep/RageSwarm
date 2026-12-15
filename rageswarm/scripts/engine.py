@@ -220,7 +220,12 @@ def compose(case, opt, recent, seed, pool):
     if case.get("verified") is not True or case.get("attributed") is not True:
         raise ValueError("Investigate first. Verify evidence and attribution.")
     clean(case["domain"])
-    fields = {k: pair(case[k]) for k in FIELDS}
+    fields = {}
+    for k in FIELDS:
+        try:
+            fields[k] = pair(case[k])
+        except (KeyError, ValueError, TypeError) as exc:
+            raise ValueError(f"{k}: expected a matching English/Chinese pair ({exc})") from exc
     run, worker, criterion, rev = (clean(case[k]) for k in IDS)
     level = opt.intensity(case["level"])
     if opt.silent or opt.strict or opt.sensitive:
@@ -270,8 +275,10 @@ def compose(case, opt, recent, seed, pool):
 class Engine:
     """Single coordinator per run. Transport receives (worker, message_id, body)."""
 
-    def __init__(self):
+    def __init__(self, *, capture_recipes=False):
+        self.capture_recipes = capture_recipes
         self.messages = {}
+        self._recipes = {}
         self.recent = defaultdict(lambda: deque(maxlen=20))
         self._meta = {}
 
@@ -289,6 +296,11 @@ class Engine:
             en, zh, fp, level = compose(case, options, recent, seed, pool)
             if not fp[0] and pool is None and level:
                 en, zh, fp, level = compose(case, options, recent, str(seed) + "-rewrite", None)
+            if self.capture_recipes and not (options.sensitive or options.strict or options.silent):
+                self._recipes[mid] = json.dumps(dict(
+                    version="0.2.3", case=case, options=asdict(options), seed=seed,
+                    pool=pool, recent=recent, message_id=mid,
+                    body_hash=digest([en, zh, level])), ensure_ascii=False)
             body = zh if options.language == "zh" else en
             other = en if options.language == "zh" else zh
             self.messages[mid] = dict(message_id=mid, recipient=key[1], level=level, body=body,
@@ -297,6 +309,26 @@ class Engine:
                                       else body + ("\n" + other if options.bilingual else ""))
             self._meta[mid] = key, fp, options.solo
         return self.messages[mid].copy()
+
+    def recipe(self, mid):
+        """Return a detached private snapshot only on explicit request."""
+        if mid not in self._recipes:
+            raise ValueError("Recipe unavailable for private or unknown messages")
+        return json.loads(self._recipes[mid])
+
+    @classmethod
+    def reproduce(cls, recipe):
+        if recipe.get("version") != "0.2.3":
+            raise ValueError("Recipe version mismatch")
+        engine = cls()
+        case = recipe["case"]
+        key = tuple(clean(case[k]) for k in ("run", "worker")) + (digest(case.get("task_id", case["task"])),)
+        engine.recent[key].extend(tuple(row) for row in recipe["recent"])
+        msg = engine.prepare(case, Options(**recipe["options"]), seed=recipe["seed"], pool=recipe["pool"])
+        if (msg["message_id"] != recipe["message_id"] or
+                digest([msg["body_en"], msg["body_zh"], msg["level"]]) != recipe["body_hash"]):
+            raise ValueError("Reproduced message mismatch")
+        return msg
 
     def submit(self, mid, transport: Callable):
         msg = self.messages[mid]
@@ -334,15 +366,26 @@ class Engine:
 def main():
     import argparse
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("mode", choices=("parse", "spec", "compose"))
+    ap.add_argument("mode", choices=("parse", "spec", "compose", "reproduce"))
     ap.add_argument("text", nargs="?")
+    ap.add_argument("--save-recipe", help="New private JSON file for compose only")
     args = ap.parse_args()
+    if args.mode == "reproduce":
+        print(json.dumps(Engine.reproduce(json.load(sys.stdin)), ensure_ascii=False))
+        return
     if args.mode == "compose":
         case = json.load(sys.stdin)
         opt = parse(args.text or "$rageswarm")
         if not opt:
             ap.error("Expected direct invocation")
-        result = Engine().prepare(case, opt, pool=case.get("pool"))
+        engine = Engine(capture_recipes=bool(args.save_recipe))
+        result = engine.prepare(case, opt, pool=case.get("pool"))
+        if args.save_recipe:
+            import os
+            snapshot = engine.recipe(result["message_id"])
+            with open(args.save_recipe, "x", encoding="utf8",
+                      opener=lambda p, flags: os.open(p, flags, 0o600)) as out:
+                json.dump(snapshot, out, ensure_ascii=False)
         if opt.silent:
             return
     else:

@@ -1,3 +1,56 @@
+## 0.2.3 — auditable runs
+
+Start with run.started and one nonempty run_id throughout. Include event_id and kind on
+every row. Freeze criteria IDs and criteria_text (ID to nonempty requirement text) at
+task.assigned. Explicitly distinguish blank lines, empty cells and whitespace when relevant.
+If coverage is unclear, clarify before assigning responsibility.
+
+Record worker.result separately on every delivery, including the first and repaired revisions.
+A feedback.replied is not a result. Session.record_result validates structured host receipts
+(run_id, task_id, agent_instance_id, revision, evidence_refs) before appending to a mutable
+unsequenced ledger. Persist the returned event once. With native or text-only tools,
+verify the actual artifact and record the matching result manually. Never synthesize a missing receipt.
+
+Record one verified review per criterion on the current revision. Both verdicts require
+verified=true and a list of evidence_refs. The host must check the evidence contents.
+For review.failed, set attributed=true and requirement_clear=true only after verifying
+responsibility against the frozen criterion. Otherwise record the failure without penalty
+or dispatch. pending_attribution lists historical reviews withheld from scoring.
+For old logs without run.started, explicit attribution is still necessary for penalties.
+Use score_kind=fixture_test only for separately accounted injected test events.
+
+All passed criteria complete the task. Optional worker.stopped with confirmed=true and
+matching task, writer and revision records release after completion. Cancellation uses
+run.cancelled followed by individual worker.stopped acknowledgements. For actual replacement
+use handoff.requested with reviewed packet, handoff.frozen with confirmation, then
+handoff.accepted with successor. Never freeze solely to close a successful task.
+
+End with run.finished. From the installed skill root run:
+
+```bash
+python -m scripts.audit events.jsonl > ledger.json
+python -m scripts.audit events.jsonl --claim ledger.json
+```
+
+From a project checkout use rageswarm.scripts.audit. Exit 0 means consistent ledger,
+1 incomplete or conflicting report, 2 malformed input. Publish the generated status,
+passed, total, tasks and diagnostics unchanged. Report product tests separately.
+PASS validates event consistency only, never independent proof of a real host call.
+Keep originals unchanged. Do not backfill missing historical evidence.
+
+For a private, non-sensitive diagnostic run only, use a new path:
+
+```bash
+python scripts/engine.py compose --save-recipe private.json < case.json
+python scripts/engine.py reproduce < private.json
+```
+
+Recipes include source case, options, version, effective seed, input pool, recent history
+and output digest. Never commit or share them. Capture is off by default and unavailable
+for silent, strict or sensitive output. Session(capture_recipes=True) exposes
+session.engine.recipe(message_id) in memory. Reproduction never sends messages.
+Use paired English and Chinese strings for proof, such as ["exit 0 and 97 rows", "退出码 0，共 97 行"].
+
 ## Revision and evidence contract (0.2.1)
 
 After assignment require worker.result for the current writer before either review verdict.

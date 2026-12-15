@@ -32,10 +32,10 @@ class StateTests(unittest.TestCase):
              "agent_instance_id": "w1", "revision": "v1"},
             {"event_id": "f1", "kind": "review.failed", "run_id": "demo", "task_id": "t1",
              "agent_instance_id": "w1", "revision": "v1", "criterion_id": "C1", "defect_id": "D1",
-             "verified": True, "evidence_refs": ["checks/1"]},
+             "attributed": True, "verified": True, "evidence_refs": ["checks/1"]},
             {"event_id": "f2", "kind": "review.failed", "run_id": "demo", "task_id": "t1",
              "agent_instance_id": "w1", "revision": "v1", "criterion_id": "C1", "defect_id": "D1",
-             "verified": True, "evidence_refs": ["checks/1"]},
+             "attributed": True, "verified": True, "evidence_refs": ["checks/1"]},
         ]
         state = replay(events)
         self.assertEqual(state["agents"]["w1"]["score"], 70)
@@ -48,7 +48,7 @@ class StateTests(unittest.TestCase):
              "agent_instance_id": "w1", "revision": "v1"},
             {"event_id": "f1", "kind": "review.failed", "run_id": "demo", "task_id": "t1",
              "agent_instance_id": "w1", "revision": "v1", "criterion_id": "C1", "defect_id": "D1",
-             "verified": True, "evidence_refs": ["checks/1"]},
+             "attributed": True, "verified": True, "evidence_refs": ["checks/1"]},
             {"event_id": "rv", "kind": "score.reverted", "run_id": "demo", "target": "f1",
              "evidence_refs": ["checks/recheck"]},
         ]

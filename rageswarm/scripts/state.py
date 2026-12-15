@@ -83,8 +83,17 @@ def replay(events):
     corrections, pending = [], set()
     paused = stopped = False
     reviewed = set()
+    started = finished = False
+    released, pending_attribution = set(), []
+    frozen_rules = {}
+    # Reversals are allowed only before the first close request.
+    closed = False
     submissions = set()
     for e in rows:
+        if e["kind"] in ("run.finished", "run.cancelled"):
+            closed = True
+        if closed or e.get("score_kind") == "fixture_test":
+            continue
         if e["kind"] in ("review.failed", "review.passed", "review.finding"):
             reviewed.add(e["event_id"])
         if e["kind"] == "score.reverted" and e.get("target") in reviewed and e.get("evidence_refs"):
@@ -105,6 +114,28 @@ def replay(events):
         revision = e.get("revision")
         refs = e.get("evidence_refs", [])
         criterion = e.get("criterion_id")
+        if e.get("score_kind") == "fixture_test":
+            ignored[key] = "fixture excluded"
+            continue
+        if finished:
+            ignored[key] = "run already finished"
+            continue
+        if kind == "run.started":
+            if e is not rows[0] or not e.get("run_id"):
+                ignored[key] = "expected run.started first with run_id"
+            else:
+                started = True
+            continue
+        if kind == "run.finished":
+            if not started or stopped or paused or not tasks or active or pending or any(
+                    t["status"] != "passed" for t in tasks.values()):
+                ignored[key] = "cannot finish: check start, workers and outstanding criteria"
+            else:
+                finished = True
+            continue
+        if kind == "score.reverted" and e.get("target") not in apologies:
+            ignored[key] = "invalid or late reversal"
+            continue
         if key in apologies:
             ignored[key] = "retracted"
             if kind == "review.finding":
@@ -147,16 +178,26 @@ def replay(events):
         if kind == "task.assigned":
             criteria = list(dict.fromkeys(e.get("criteria") or [criterion or "C1"]))
             files = e.get("files", [])
-            if (paused or task or not tid or not name or name in active or name in handed
+            if (paused or task or not tid or not name or name in active or name in handed or name in released
                     or conflict(files, tasks) or
                     any(tasks.get(dep, {}).get("status") != "passed" for dep in e.get("depends", []))):
                 ignored[key] = "assignment blocked"
                 continue
+            rules = e.get("criteria_text", {})
+            frozen_rules[tid] = rules if isinstance(rules, dict) else {}
             tasks[tid] = dict(agent=name, status="assigned", revision=revision, files=files,
                               criteria=criteria, defects={}, history=[], passed=[])
             emp = agents.setdefault(name, employee(e.get("role", "Worker")))
             emp.update(status="assigned", total=emp["total"] + len(criteria))
             active.add(name)
+            continue
+        if kind == "worker.stopped":
+            if (task and task["agent"] == name and task["status"] == "passed"
+                    and revision == task["revision"] and e.get("confirmed") is True
+                    and name not in active):
+                released.add(name)
+            else:
+                ignored[key] = "stop needs cancellation or confirmed completed task"
             continue
         if kind == "review.finding" and name in agents and refs and e.get("verified") is True:
             ident = (name, tid, criterion, revision, "finding")
@@ -181,6 +222,9 @@ def replay(events):
             agents[new] = employee(e.get("role", emp["role"]))
             agents[new]["total"] = len(task["criteria"]) - len(task["passed"])
             active.add(new)
+            continue
+        if kind == "handoff.frozen" and task["status"] != "handoff":
+            ignored[key] = "missing handoff.requested"
             continue
         if kind == "handoff.frozen" and task["status"] == "handoff" and e.get("confirmed") is True and revision == task["revision"]:
             task["status"] = emp["status"] = "frozen"
@@ -211,7 +255,9 @@ def replay(events):
         elif kind == "worker.started" and not paused:
             task.update(status="working")
         elif revision != task["revision"] or not revision:
-            ignored[key] = "revision mismatch"
+            ignored[key] = ("missing worker.result for revision " + str(revision)
+                            if kind.startswith("review.") and (tid, name, revision) not in submissions
+                            else "revision mismatch")
             continue
         elif kind == "handoff.requested":
             packet = e.get("packet", {})
@@ -221,11 +267,20 @@ def replay(events):
                 continue
             task.update(status="handoff", packet=packet)
         elif kind in ("review.failed", "review.passed"):
-            if (not isinstance(refs, list) or not refs or not all(isinstance(r, str) and r.strip() for r in refs)
-                    or proof(e)["refs"] != refs
-                    or criterion not in task["criteria"] or task["status"] not in ("review", "rework")
-                    or e.get("verified") is not True):
-                ignored[key] = "investigate"
+            if (tid, name, revision) not in submissions:
+                ignored[key] = "missing worker.result for revision " + str(revision)
+                continue
+            if task["status"] not in ("review", "rework"):
+                ignored[key] = "task not reviewable"
+                continue
+            if e.get("verified") is not True:
+                ignored[key] = "verified=true required"
+                continue
+            if not isinstance(refs, list) or not refs or proof(e)["refs"] != refs:
+                ignored[key] = "invalid evidence_refs"
+                continue
+            if criterion not in task["criteria"]:
+                ignored[key] = "unknown criterion"
                 continue
             check = (tid, criterion)
             defect = e.get("defect_id") or criterion
@@ -243,7 +298,18 @@ def replay(events):
                     passed.discard(check)
                     emp["passed"] = max(0, emp["passed"] - 1)
                 issues = task["defects"].setdefault(criterion, {})
-                issues[defect] = failure(e, emp, issues.get(defect))
+                rule = frozen_rules[tid].get(criterion)
+                clear = isinstance(rule, str) and bool(rule.strip())
+                if (e.get("attributed") is not True or e.get("requirement_clear") is False
+                        or (started and (not clear or e.get("requirement_clear") is not True))):
+                    pending_attribution.append(key)
+                    issues[defect] = dict(action="investigate", level=0, delta=0,
+                                          stalled=0, event_id=key)
+                else:
+                    previous = issues.get(defect)
+                    if previous and previous["action"] == "investigate":
+                        previous = None
+                    issues[defect] = failure(e, emp, previous)
                 task["status"] = "rework"
                 corrections.append(key)
             elif check not in passed:
@@ -270,7 +336,8 @@ def replay(events):
     done = [k for k, t in tasks.items() if t["status"] == "passed"]
     roster = {k: [t["agent"], *(item["agent"] for item in t["history"])] for k, t in tasks.items()}
     usage = monitor([e for e in rows if e["kind"] == "usage.recorded"], agents, done, handed, roster)
-    return dict(agents=agents, tasks=tasks, departments=DEPARTMENTS, meeting=meeting,
+    return dict(started=started, finished=finished, released=sorted(released),
+                pending_attribution=pending_attribution, agents=agents, tasks=tasks, departments=DEPARTMENTS, meeting=meeting,
                 paused=paused, stopped=stopped, pending_stop=sorted(pending),
                 active=sorted(active), handed_off=sorted(handed),
                 events=rows, ignored=ignored, apologies=apologies, corrections=corrections,
