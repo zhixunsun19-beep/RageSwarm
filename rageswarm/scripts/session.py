@@ -5,9 +5,9 @@ from .host import Host, proof
 
 
 class Session:
-    def __init__(self, host=None):
+    def __init__(self, host=None, *, capture_recipes=False):
         self.host=host or Host()
-        self.engine=Engine()
+        self.engine=Engine(capture_recipes=capture_recipes)
 
     def control(self, command, events=(), *, direct=False, event_id=None):
         """Only the host can mark a direct user instruction in an active session."""
@@ -27,7 +27,7 @@ class Session:
             # verdict must never redirect the query to an unrelated worker.
             if event["kind"] != "review.failed":
                 continue
-            if key not in state["corrections"]:
+            if key not in state["corrections"] or key in state["pending_attribution"]:
                 break
             task = state["tasks"][event["task_id"]]
             if (task["revision"] != event["revision"] or
@@ -73,3 +73,31 @@ class Session:
             raise ValueError('Unknown recipient')
         return self.engine.submit(msg['message_id'],lambda who,key,body:
             self.host.follow_up(who,key,body,author=author))
+
+    def record_result(self, events, *, event_id, task_id, revision, evidence_refs):
+        """Collect from the bound worker, then append only a matching structured receipt.
+
+        Free-text replies require host verification and a separate manual result event.
+        The caller owns persistence of the mutable, unsequenced ledger.
+        """
+        state = replay(events)
+        if not state["started"] or state["finished"] or state["stopped"] or self.host.stopped:
+            raise RuntimeError("No running session")
+        if any("seq" in e or e["event_id"] == event_id for e in events):
+            raise ValueError("Use a fresh id and an unsequenced ledger")
+        task = state["tasks"][task_id]
+        who = task["agent"]
+        event = dict(kind="worker.result", event_id=event_id, task_id=task_id,
+                     agent_instance_id=who, revision=revision,
+                     run_id=state["events"][0]["run_id"], evidence_refs=evidence_refs)
+        if not isinstance(evidence_refs, list) or not evidence_refs or proof(event)["refs"] != evidence_refs:
+            raise ValueError("Need valid evidence references")
+        reason = replay([*events, event])["ignored"].get(event_id)
+        if reason:
+            raise ValueError(reason)
+        receipt = self.host.collect(who)
+        required = ("run_id", "task_id", "agent_instance_id", "revision", "evidence_refs")
+        if not isinstance(receipt, dict) or any(receipt.get(k) != event[k] for k in required):
+            raise ValueError("Collection receipt does not match the requested result")
+        events.append(event)
+        return event

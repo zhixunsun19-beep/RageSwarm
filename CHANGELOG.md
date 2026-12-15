@@ -1,3 +1,9 @@
+## 0.2.3
+
+- Audit event streams against reported results. Distinguish normal completion, release, cancellation and handoff.
+- Require explicit responsibility before penalties. New runs require frozen criterion text and clear requirements.
+- Add checked collection receipts, optional private message reproduction and a sanitized incomplete-run regression.
+
 ## 0.2.2
 
 - Default proof queries target the latest failed review. Unknown or obsolete attribution never falls back to another worker. Pass event_id to inspect an earlier review.

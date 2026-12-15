@@ -1,6 +1,6 @@
 [project]
 name = "rageswarm"
-version = "0.2.2"
+version = "0.2.3"
 description = "Stop yelling at your AI. Let another AI do it for you."
 readme = "README.md"
 requires-python = ">=3.10"

@@ -11,7 +11,7 @@ KINDS = frozenset({
     "feedback.generated", "feedback.submitted", "feedback.failed", "feedback.replied",
     "score.changed", "score.reverted",
     "handoff.requested", "handoff.frozen", "handoff.accepted",
-    "usage.recorded", "run.cancelled", "run.finished",
+    "usage.recorded", "run.started", "run.cancelled", "run.finished",
     "board.meeting", "board.reply", "board.resume",
 })
 

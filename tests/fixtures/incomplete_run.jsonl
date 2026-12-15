@@ -1,0 +1,14 @@
+{"event_id": "evt-001", "kind": "run.started", "run_id": "sanitized-replay"}
+{"event_id": "evt-002", "kind": "task.assigned", "task_id": "clean-impl", "revision": "v1", "criteria": ["C1", "C2", "C3", "C4", "C5", "C6"], "run_id": "sanitized-replay", "agent_instance_id": "worker-clean-impl"}
+{"event_id": "evt-003", "kind": "task.assigned", "task_id": "testdata", "revision": "v1", "criteria": ["fixtures"], "run_id": "sanitized-replay", "agent_instance_id": "worker-testdata"}
+{"event_id": "evt-004", "kind": "task.assigned", "task_id": "qa", "revision": "v1", "criteria": ["C1", "C2", "C3", "C4", "C5", "C6", "C7"], "run_id": "sanitized-replay", "agent_instance_id": "worker-qa"}
+{"event_id": "evt-005", "kind": "worker.result", "task_id": "clean-impl", "revision": "v1", "run_id": "sanitized-replay", "agent_instance_id": "worker-clean-impl"}
+{"event_id": "evt-006", "kind": "worker.result", "task_id": "testdata", "revision": "v1", "run_id": "sanitized-replay", "agent_instance_id": "worker-testdata"}
+{"event_id": "evt-007", "kind": "worker.result", "task_id": "qa", "revision": "v1", "run_id": "sanitized-replay", "agent_instance_id": "worker-qa"}
+{"event_id": "evt-008", "kind": "review.failed", "task_id": "clean-impl", "revision": "v1", "criterion_id": "C2", "verified": true, "attributed": true, "score_kind": "real", "run_id": "sanitized-replay", "agent_instance_id": "worker-clean-impl", "evidence_refs": ["checks/sample"]}
+{"event_id": "evt-011", "kind": "feedback.replied", "revision": "v2", "run_id": "sanitized-replay"}
+{"event_id": "evt-012", "kind": "review.passed", "task_id": "clean-impl", "revision": "v2", "criterion_id": "C2", "verified": true, "score_kind": "real", "run_id": "sanitized-replay", "agent_instance_id": "worker-clean-impl", "evidence_refs": ["checks/sample"]}
+{"event_id": "evt-013", "kind": "review.failed", "task_id": "fixture-fault", "revision": "fixture-faulty", "criterion_id": "C1", "verified": true, "score_kind": "fixture_test", "run_id": "sanitized-replay", "agent_instance_id": "worker-fixture-fault", "evidence_refs": ["checks/sample"]}
+{"event_id": "evt-020", "kind": "handoff.frozen", "task_id": "clean-impl", "revision": "v2", "confirmed": true, "run_id": "sanitized-replay", "agent_instance_id": "worker-clean-impl", "evidence_refs": ["checks/sample"]}
+{"event_id": "evt-021", "kind": "worker.result", "task_id": "qa", "revision": "v2-reverify", "run_id": "sanitized-replay", "agent_instance_id": "worker-qa", "evidence_refs": ["checks/sample"]}
+{"event_id": "evt-022", "kind": "run.finished", "run_id": "sanitized-replay"}
