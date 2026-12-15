@@ -83,6 +83,7 @@ def replay(events):
     corrections, pending = [], set()
     paused = stopped = False
     reviewed = set()
+    submissions = set()
     for e in rows:
         if e["kind"] in ("review.failed", "review.passed", "review.finding"):
             reviewed.add(e["event_id"])
@@ -194,6 +195,13 @@ def replay(events):
             if not isinstance(revision, str) or not revision.strip() or revision in task.setdefault("old_versions", []):
                 ignored[key] = "stale revision"
                 continue
+            # Assignment can already name the first revision. Only an accepted
+            # result from this writer counts as a prior submission.
+            submission = (tid, name, revision)
+            if submission in submissions:
+                ignored[key] = "duplicate result"
+                continue
+            submissions.add(submission)
             if revision != task["revision"]:
                 invalidate(task, emp)
                 task["old_versions"].append(task["revision"])
