@@ -32,11 +32,46 @@ python -m scripts.audit events.jsonl > ledger.json
 python -m scripts.audit events.jsonl --claim ledger.json
 ```
 
-From a project checkout use rageswarm.scripts.audit. Exit 0 means consistent ledger,
-1 incomplete or conflicting report, 2 malformed input. Publish the generated status,
-passed, total, tasks and diagnostics unchanged. Report product tests separately.
-PASS validates event consistency only, never independent proof of a real host call.
-Keep originals unchanged. Do not backfill missing historical evidence.
+From a project checkout use rageswarm.scripts.audit. Exit 0 means the requested checks
+passed, 1 inconsistency or insufficient evidence, 2 malformed input or bad arguments.
+Publish the generated status, passed, total, tasks and diagnostics unchanged. Report
+product tests separately. Default PASS validates event consistency only, never
+independent proof of a real host call. Keep originals unchanged. Do not backfill
+missing historical evidence.
+
+When a claim includes `revisions`, audit compares them to the last accepted
+`worker.result` per task (assignment revisions and ignored older events do not count).
+Unknown claim keys such as `revisons` are diagnosed; extensions belong under
+`metadata`. Old ledgers without artifact bindings may keep `ledger_status=PASS` with
+`delivery_status=UNVERIFIED`.
+
+Strict delivery mode binds acceptance to bytes:
+
+```bash
+python -m rageswarm.scripts.audit events.jsonl --verify-delivery --artifact-root DIR --claim claim.json
+```
+
+Strict mode requires `claim.revisions`, per-task artifact manifests (relative path to
+lowercase SHA-256), and a read-only match against the accepted snapshots and current
+files under DIR. Absolute paths, parent segments, UNC, and link escapes are rejected.
+
+Clarified updates use `task.reopened` before a new `worker.result`. Finished or
+cancelled runs stay sealed; later clarification starts a new run with `parent_run_id`.
+`task.reopened` marks direct and transitive dependents with `pending_recheck` (and
+records `recheck_of` / `recheck_dep_revision`). In-progress dependents lose current
+review progress. Pending-recheck tasks stay out of the effective pass count;
+`run.finished` and strict delivery both reject while any remain, naming those tasks.
+Clear `pending_recheck` only after the dependent itself fully passes again with every
+dependency currently passed and not pending. Reopen still enforces write-scope
+conflict checks and one active task per worker.
+New counters `clarification_followups`, `revision_updates`, `attributed_reworks`, and
+`penalties` use unique business IDs. `task.reopened` increments clarification
+follow-ups only; `revision_updates` increments when a post-reopen `worker.result` with
+a new revision is accepted, deduped by task + revision + event id. Legacy `reworks`
+still counts verified failure tickets. Declared claim counters are compared when
+present (legacy claims may omit them). New events should set timezone-aware
+`occurred_at` / `recorded_at` and a unique strictly increasing `seq`; unknown
+occurrence time stays unknown.
 
 For a private, non-sensitive diagnostic run only, use a new path:
 

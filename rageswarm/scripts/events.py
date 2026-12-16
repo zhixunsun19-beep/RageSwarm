@@ -7,7 +7,8 @@ from typing import Iterable
 
 KINDS = frozenset({
     "task.assigned", "worker.started", "worker.result", "worker.stopped",
-    "task.blocked", "review.failed", "review.passed", "review.finding",
+    "task.blocked", "task.reopened",
+    "review.failed", "review.passed", "review.finding",
     "feedback.generated", "feedback.submitted", "feedback.failed", "feedback.replied",
     "score.changed", "score.reverted",
     "handoff.requested", "handoff.frozen", "handoff.accepted",
@@ -16,6 +17,9 @@ KINDS = frozenset({
 })
 
 ALIASES = {"run": "run_id", "agent": "agent_instance_id"}
+
+# Legacy timestamp remains readable; new logs should set occurred_at / recorded_at.
+TIME_FIELDS = ("occurred_at", "recorded_at", "timestamp")
 
 
 def normalize(event: dict) -> dict:
@@ -43,6 +47,16 @@ def validate(event: dict) -> dict:
 
 def normalize_stream(events: Iterable[dict]) -> list[dict]:
     return [validate(e) for e in events]
+
+
+def occurrence_time(event: dict):
+    """Return occurred_at when present; never invent it from recorded_at/timestamp."""
+    value = event.get("occurred_at")
+    if value is None:
+        return None
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{event.get('event_id')}: occurred_at must be ISO-8601 string or omitted")
+    return value.strip()
 
 
 def load_jsonl(path) -> list[dict]:

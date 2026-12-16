@@ -91,7 +91,13 @@ def overview_from_state(state: dict[str, Any]) -> dict[str, Any]:
         "total": state.get("total"),
         "active": list(state.get("active") or []),
         "handed_off": list(state.get("handed_off") or []),
+        # reworks: historical verified failure ticket count (unchanged meaning).
         "reworks": state.get("reworks"),
+        "clarification_followups": state.get("clarification_followups", 0),
+        "revision_updates": state.get("revision_updates", 0),
+        "attributed_reworks": state.get("attributed_reworks", 0),
+        "penalties": state.get("penalties", 0),
+        "pending_attribution": list(state.get("pending_attribution") or []),
         "first_rate": state.get("first_rate"),
         "level": state.get("level"),
         "paused": bool(state.get("paused")),
