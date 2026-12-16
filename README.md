@@ -1,156 +1,118 @@
 # RageSwarm
 
-## 0.2.1 update
+**English** · [简体中文](README_CN.md) · Codex / Cursor · Python 3.10+ · Experimental
 
-Use the complete source archive with Python 3.10+ on PATH (python on Windows, python3 or python on Unix).
-Both shell and PowerShell wrappers require scripts/manage_install.py. Dry runs preflight both targets.
-Unmanaged, altered or incomplete installations block updates. Back up and move conflicting directories
-out of skills manually if necessary. Upgrade and uninstall retain previous trees under the client root
-in rageswarm-backup-*/previous. Restore only to a vacant skills/rageswarm directory.
-Replacement is per client. A failure on the second client does not undo the first.
-Archived pass events missing verified=true require fresh review. Never mass-fill old logs.
+> Stop yelling at your AI. Let another AI do it for you.
 
+RageSwarm is a skill for coordinating AI workers. Give it a goal and the lead agent defines acceptance checks, assigns work, reviews results and sends reproducible failures back to the original worker. You can trace **who delivered which revision, what passed review and whether the files changed afterward**.
 
-**Stop yelling at your AI. Let another AI do it for you.**
-
-RageSwarm is an installable AI management skill: turn a goal into acceptance checks, dispatch real workers when the host allows, independently verify results, and send evidence-based bilingual corrections (English dispatch, Chinese display by default).
-
-> **Unofficial.** Not affiliated with, endorsed by, or impersonating xQc. Livestream culture is inspiration only. See [docs/research-index.md](docs/research-index.md).
-
-> **License.** MIT draft in [LICENSE](LICENSE). **Public release still needs explicit owner confirmation** — this repo is a local packaging candidate, not an authorized publish.
-
-## Quick start
+Suppose a CSV exporter turns order ID `001` into `1`. What would it take to trust the next “fixed” message?
 
 ```text
-$rageswarm --swarm check this research summary against primary sources
-$rageswarm --rage 5 --bilingual fix leading-zero loss on export and add regressions
-$rageswarm --solo --silent return corrected JSON only
+$rageswarm --swarm Fix CSV export. Keep IDs 001 and 1 distinct, add a regression test and verify independently.
 ```
 
-Install (personal skill dirs only; never touches `$xqc`):
+| Step | Example |
+| --- | --- |
+| Define C1 | Read the export as text. The two IDs must be `001` and `1`, in order. |
+| Assign | A edits the exporter, B prepares edge cases, C checks the output independently. |
+| Return v1 | C finds two copies of `1`. A receives the input, actual result and expected result. |
+| Review v2 | Run C1 on the same input. Recheck dependent work that relied on v1. |
+| Deliver | Record the accepted revision. Strict audit checks the files on disk. |
+
+**Example correction** — “Where did the two zeros go? Row one went in as `001` and came back as `1`. Check for numeric conversion before export, preserve the string and rerun C1 on both rows.”
+
+This walkthrough is illustrative. Turning `--rage` up to 5 changes the tone. Acceptance criteria and scoring stay the same. Ambiguous requirements call for clarification, and the same defect is penalized only once.
+
+## Install and run
+
+Clone the full repository. The installers use Python files from the checkout and require Python 3.10+ on PATH.
+
+```sh
+git clone https://github.com/zhixunsun19-beep/RageSwarm.git
+cd RageSwarm
+```
+
+The first command previews the Cursor installation. Check the target before running the second. For Codex alone use `-CodexOnly` or `--codex-only`. Omit the client selector to install for both.
+
+**Windows · PowerShell 7+**
 
 ```powershell
-# Windows (PowerShell 7+)
-pwsh -File .\install.ps1 -DryRun
-pwsh -File .\install.ps1
+pwsh -File .\install.ps1 -DryRun -CursorOnly
+pwsh -File .\install.ps1 -CursorOnly
 ```
+
+**macOS / Linux · Bash**
 
 ```bash
-# macOS / Linux
-./install.sh --dry-run
-./install.sh
+bash install.sh --dry-run --cursor-only
+bash install.sh --cursor-only
 ```
 
-Uninstall:
-
-```powershell
-pwsh -File .\uninstall.ps1 -DryRun
-pwsh -File .\uninstall.ps1
-```
-
-```bash
-bash uninstall.sh --dry-run
-bash uninstall.sh
-```
-
-Default install targets:
-
-| Host | Path |
-|---|---|
-| Codex | `~/.codex/skills/rageswarm` |
-| Cursor | `~/.cursor/skills/rageswarm` |
-
-Installers **refuse** any target whose leaf name matches `xqc*`, run conflict checks, support `-DryRun` / `--dry-run`, and only **copy** from this project tree.
-
-## Flags
-
-| Flag | Meaning |
-|---|---|
-| `--rage auto` or `0..5` | Performance intensity. Default auto. `5` does not auto-fire anyone or change facts. |
-| `--unhinged` | Max drama within rules (explicit only). |
-| `--swarm` | Request parallel work when host tools allow. |
-| `--solo` | Force single executor; overrides `--swarm`. |
-| `--language en\|zh` | Roast language for dispatch. Default `en`. |
-| `--bilingual` | Show original + translation (default on). |
-| `--show-rage` / `--silent` | Full display vs hide entertainment/progress. Silent wins. |
-| `--tokens` / `--no-tokens` | Token Monitor display. Missing meters → `N/A`. |
-
-Active-run voice commands (user-direct only): `COOK`, `SWARM`, `LOCK IN`, `WHO FUCKED UP`, `SHOW ME PROOF`, `FIRE HIM`, `CALM DOWN`, `STOP COOKING`, plus board/department spells in the skill references.
-
-## Host matrix (this machine / project status)
-
-| Capability | Status |
-|---|---|
-| Python 3 stdlib scripts | Available |
-| Cursor Task / local subagents | Available for real spawn; roast E2E **unverified** |
-| Native message receipts | Host-dependent; adapters record actual delivery |
-| Token metering API | Prefer host fields; else `N/A` |
-| Codex skill install | Supported via installer (copy) |
-| Claude Code pack | **Generated docs only** via `build_docs.py` |
-| Local `$xqc` skill | Preserve-if-present; installers refuse `xqc*` paths |
-| Budget / dollar caps | **Removed** — Token Monitor only |
-
-Honest detail: [docs/compatibility.md](docs/compatibility.md), [adapters/capabilities.md](adapters/capabilities.md).
-
-## What you get / what you do not
-
-- **Token Monitor** — show usage when the host provides it. No Budget Manager, no dollar thresholds, no stop-on-token.
-- **No fabricated staff** — without delegation tools, run solo with self-check and mark feedback `not_sent`.
-- **Privacy** — session-default memory; no shipping private logs in deliverables. See [docs/privacy.md](docs/privacy.md).
-
-## Docs & build
-
-| Doc | Topic |
-|---|---|
-| [docs/architecture.md](docs/architecture.md) | Components and data flow |
-| [docs/protocol-summary.md](docs/protocol-summary.md) | Events and host interface |
-| [docs/privacy.md](docs/privacy.md) | Redaction and persistence |
-| [docs/compatibility.md](docs/compatibility.md) | Host / platform matrix |
-| [docs/research-index.md](docs/research-index.md) | Ch.21 indexed-not-verified sources |
+Start a new chat in your client and send one of these prompts. Put options before the task.
 
 ```text
-python scripts/build_docs.py
+$rageswarm --solo Draft acceptance criteria for this project. Leave files untouched.
+$rageswarm --swarm --rage 3 Fix duplicate exports. Assign an independent review and list failing cases.
+$rageswarm --solo --silent Repair this JSON and return only valid JSON. {"id":"001",}
 ```
 
-Writes under `dist/` only (`codex/`, `cursor/`, `claude/`, `SPELLBOOK.md`). **Does not overwrite** user `AGENTS.md` or live skill installs. Duplicate module aliases fail the build.
+## Who actually does the work?
 
-Validate skill tree:
+`--swarm` requests real workers from the host. It needs permission to assign tasks and collect results. Rework by the same worker also needs a follow-up channel. If collection is unavailable, the lead works solo and self-checks. Dispatch alone or a drafted correction cannot establish delivery.
 
-```text
+| Option | Effect |
+| --- | --- |
+| `--solo` | Run with one executor. Takes precedence over `--swarm`. |
+| `--rage auto` or `--rage 0` through `5` | Choose automatic or fixed tone intensity. |
+| `--language zh` | Dispatch in Chinese. The default is English dispatch with bilingual display. |
+| `--silent` | Hide commentary and progress for strict output formats. |
+| `--tokens` / `--no-tokens` | Control usage display. Missing host metrics appear as `N/A`. |
+
+During a run, send `SHOW ME PROOF` for evidence, `CALM DOWN` to soften the tone or `STOP COOKING` to request a stop. A worker's status remains unknown until it acknowledges the stop.
+
+## Verify the reviewed revision
+
+Run from the repository root. Substitute your ledger, delivery claim and output directory. Use `python3` if required by your system.
+
+```sh
+python -m rageswarm.scripts.audit events.jsonl
+python -m rageswarm.scripts.audit events.jsonl --verify-delivery --artifact-root ./output --claim claim.json
+```
+
+1. **Ledger audit** rebuilds state from events. Check reviews for `verified=true` and evidence references. Re-review incomplete historical records instead of bulk-editing them. When upstream work changes, dependents marked `pending_recheck` stop counting as passed.
+2. **Strict delivery audit** also checks claimed task revisions and artifact manifests, then computes SHA-256 from the actual files. A wrong revision or a later edit can fail delivery even after tests passed. See the [event protocol](rageswarm/references/protocol.md) for claim fields.
+
+Exit `0` means the selected checks passed. Exit `1` means a failed or incomplete audit. Exit `2` indicates an argument, input or parsing error. Audit does not rerun product tests.
+
+## Validation and development
+
+Short Cursor runs exercised three workers, same-worker follow-up and independent QA. Strict delivery checks were tested with local fixtures. Real worker handoff and sustained operation still need validation.
+
+```sh
+python -m unittest discover -s tests
 python scripts/validate_skill.py
+python dashboard/server.py
 ```
 
-## Uninstall / update
+The last command starts the [local dashboard](http://localhost:8765) for sample replay. Review logs, paths and evidence before sharing. Keep private reproduction inputs local.
 
-- Update = re-run installer (copies project `rageswarm/` over the personal skill dir after conflict checks).
-- Uninstall removes only `.../skills/rageswarm` managed inventories; never deletes sibling skills such as `xqc`.
-- Always prefer `-DryRun` first.
+## Update and uninstall
 
-## Contributing / experiments
+Install targets are `~/.cursor/skills/rageswarm` and `~/.codex/skills/rageswarm`. Update the checkout and rerun the installer. Back up and move aside any unmanaged, modified or incomplete installation that blocks the update. Clients update separately. A failure on the second leaves the first updated.
 
-Offline tests are preferred. Do not auto-purchase APIs or publish without authorization. Benchmark and dashboard milestones are tracked in [TASKS.md](TASKS.md) and [CHANGELOG.md](CHANGELOG.md).
-
-## Screenshots
-
-No live multi-agent screenshot is claimed here. Fixture or sample-replay UI shots must be labeled as such (see T29).
-
-## 已有的 $xqc 技能
-
-仓库同时保留 **`$xqc` Codex Skill**。它用简短的直播式吐槽汇报进度，指导任务分工、检查和返工。
-
-## 使用
-
-将 [xqc](xqc/) 目录放入宿主支持的技能目录，加载后调用。
-
-```text
-$xqc --solo 检查这段代码并给出能复现问题的用例
-$xqc --rage 4 --swarm 修复导出重复行并补测试
+```powershell
+pwsh -File .\uninstall.ps1 -DryRun -CursorOnly
+pwsh -File .\uninstall.ps1 -CursorOnly
 ```
 
-- `--rage 1` 到 `--rage 5` 控制语气，默认 3。
-- `--swarm` 请求并行处理，依赖宿主的实际能力与授权。条件不足时自行分步复核。
-- `--solo` 强制单人执行，优先于并行请求。
+```bash
+bash uninstall.sh --dry-run --cursor-only
+bash uninstall.sh --cursor-only
+```
 
-同一问题连续两次修复无进展时，整理证据与已试方案，换方法或在允许时换执行者。最终复验原始要求。
+Updates and uninstalls retain the previous tree under `rageswarm-backup-*/previous` in the client root. Restore only when the destination `skills/rageswarm` is absent. The separate [`$xqc` skill](xqc/SKILL.md) is untouched.
 
-[查看完整技能指令](xqc/SKILL.md) · [界面配置](xqc/agents/openai.yaml)
+[Team commands](rageswarm/references/team.md) · [Privacy](docs/privacy.md) · [Changelog](CHANGELOG.md) · [Draft MIT license](LICENSE)
+
+Unofficial project. No affiliation with or endorsement by xQc. Public release still requires owner confirmation.
