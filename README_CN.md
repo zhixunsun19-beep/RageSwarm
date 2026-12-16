@@ -3,7 +3,7 @@
 
 **简体中文** · [English](README.md)
 
-# 🔥 RageSwarm
+<a href="docs/assets/logo.png"><img src="docs/assets/cover.png" width="100%" alt="RageSwarm — Give your AI agents an angry boss."></a>
 
 ### 给你的 AI 员工配一个暴躁老板。
 

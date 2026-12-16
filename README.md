@@ -3,9 +3,7 @@
 
 [简体中文](README_CN.md) · **English**
 
-# 🔥 RageSwarm
-
-### Give your AI agents an angry boss.
+<a href="docs/assets/logo.png"><img src="docs/assets/cover.png" width="100%" alt="RageSwarm — Give your AI agents an angry boss."></a>
 
 A multi-agent management skill for AI assistants that support subagents. Delegate tasks, get an independent review, roast mistakes and send the evidence back to the agent responsible for the fix.
 
