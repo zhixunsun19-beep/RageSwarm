@@ -5,12 +5,12 @@
 
 # 🔥 RageSwarm
 
-### Stop yelling at your AI. Let another AI do it for you.
+### Give your AI agents an angry boss.
 
-A Codex and Cursor skill that assigns work, checks the result and sends bugs back to the agent that wrote them.
+A multi-agent management skill for AI assistants that support subagents. Delegate tasks, get an independent review, roast mistakes and send the evidence back to the agent responsible for the fix.
 
 [![Stars](https://img.shields.io/github/stars/zhixunsun19-beep/RageSwarm?style=flat-square&color=f5b301)](https://github.com/zhixunsun19-beep/RageSwarm/stargazers)
-[![Skill](https://img.shields.io/badge/Agent_Skill-Codex_%2B_Cursor-7354df?style=flat-square)](rageswarm/SKILL.md)
+[![Skill](https://img.shields.io/badge/Agent_Skill-Multi--Agent-7354df?style=flat-square)](rageswarm/SKILL.md)
 [![Experimental](https://img.shields.io/badge/0.2.3-experimental-e45735?style=flat-square)](CHANGELOG.md)
 
 Tired of “fixed, try again”? Give RageSwarm a ⭐
@@ -53,7 +53,9 @@ Type **`SHOW ME PROOF`** to see the test results.
 
 **Rage changes the delivery, not the verdict.** Choose `--rage 0` for calm review or `--rage 5` for full volume. Wrong call? The lead apologizes and restores the points. No double penalty for the same defect. Use `--silent` for results only.
 
-## Install
+## Installation and compatibility
+
+**Codex and Cursor** have bundled installers.
 
 Requires Python 3.10+. Pick one command. Omit the client selector to install for both.
 
@@ -67,6 +69,8 @@ cd RageSwarm
 | PowerShell 7+ | `pwsh -File .\install.ps1 -CursorOnly` | `pwsh -File .\install.ps1 -CodexOnly` |
 | macOS / Linux | `bash install.sh --cursor-only` | `bash install.sh --codex-only` |
 
-Start a new chat. Swarms require host permission, delegation and result collection. Same-worker repairs require follow-up messaging. Use `--solo` for self-review.
+Start a new chat after installation.
+
+**Other AI assistants** can try loading the entire `rageswarm/` directory through their skill loader. A swarm needs permission to delegate tasks and collect results. Rework requires a way to message the same subagent again. Compatibility with other hosts remains unverified. Use `--solo` for self-review when delegation is unavailable.
 
 [Full guide](docs/guide.md) · [All commands](rageswarm/references/team.md) · [Privacy](docs/privacy.md) · [Draft MIT license](LICENSE) · [Share feedback](https://github.com/zhixunsun19-beep/RageSwarm/issues)

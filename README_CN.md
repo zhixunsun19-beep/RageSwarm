@@ -5,12 +5,12 @@
 
 # 🔥 RageSwarm
 
-### 你当老板，AI 当暴躁主管。谁说「修好了」，谁就得拿出证据。
+### 给你的 AI 员工配一个暴躁老板。
 
-给 Codex 和 Cursor 用的多智能体 Skill。主管派活，质检挑错，谁写的 bug 谁返工。
+面向支持子智能体的 AI 助手的多智能体管理 Skill。主管分派任务，质检独立验收，发现问题就带着证据找原员工返工。
 
 [![Stars](https://img.shields.io/github/stars/zhixunsun19-beep/RageSwarm?style=flat-square&color=f5b301)](https://github.com/zhixunsun19-beep/RageSwarm/stargazers)
-[![Skill](https://img.shields.io/badge/Agent_Skill-Codex_%2B_Cursor-7354df?style=flat-square)](rageswarm/SKILL.md)
+[![Skill](https://img.shields.io/badge/Agent_Skill-Multi--Agent-7354df?style=flat-square)](rageswarm/SKILL.md)
 [![Experimental](https://img.shields.io/badge/0.2.3-experimental-e45735?style=flat-square)](CHANGELOG.md)
 
 也受够了「已修复，再试试」？给 RageSwarm 点个 ⭐
@@ -53,7 +53,9 @@ $rageswarm --swarm --rage 5 --language zh 修复重复下单的问题，只用�
 
 **怒气值只管语气。** `--rage 0` 冷静复核，`--rage 5` 火力全开。判错了？主管得道歉、退分。同一缺陷不会反复扣分。只想看结果就用 `--silent`。
 
-## 安装
+## 安装与兼容性
+
+**Codex 和 Cursor** 有现成的安装脚本。
 
 需要 Python 3.10+。选一条安装命令。去掉客户端选项可同时安装到两个个人技能目录。
 
@@ -67,6 +69,8 @@ cd RageSwarm
 | PowerShell 7+ | `pwsh -File .\install.ps1 -CursorOnly` | `pwsh -File .\install.ps1 -CodexOnly` |
 | macOS / Linux | `bash install.sh --cursor-only` | `bash install.sh --codex-only` |
 
-新开会话即可试用。真实组队需要宿主授权并支持分派与回收结果，原员工返工还需要后续通信。条件不足时可用 `--solo` 单人自检。
+安装后新开会话即可试用。
+
+**其他 AI 助手** 可按各自的 Skill 加载方式导入完整的 `rageswarm/` 目录。组队需要宿主允许分派任务并收回结果。让原员工返工还需要能向同一个子智能体继续发消息。其他宿主的兼容性尚待验证，无法组队时可用 `--solo` 自检。
 
 [完整指南](docs/guide.md) · [全部口令](rageswarm/references/team.md) · [隐私](docs/privacy.md) · [MIT 许可草案](LICENSE) · [反馈玩法](https://github.com/zhixunsun19-beep/RageSwarm/issues)
