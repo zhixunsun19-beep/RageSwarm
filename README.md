@@ -1,118 +1,70 @@
-# RageSwarm
+<!-- README_SYNC: source=README.md; updated=2026-12-16 -->
+<div align="center">
 
-**English** · [简体中文](README_CN.md) · Codex / Cursor · Python 3.10+ · Experimental
+**简体中文** · [English](README_EN.md)
 
-> Stop yelling at your AI. Let another AI do it for you.
+# 🔥 RageSwarm
 
-RageSwarm is a skill for coordinating AI workers. Give it a goal and the lead agent defines acceptance checks, assigns work, reviews results and sends reproducible failures back to the original worker. You can trace **who delivered which revision, what passed review and whether the files changed afterward**.
+### 你当老板，AI 当暴躁主管。谁说「修好了」，谁就得拿出证据。
 
-Suppose a CSV exporter turns order ID `001` into `1`. What would it take to trust the next “fixed” message?
+给 Codex 和 Cursor 用的多智能体 Skill。主管派活，质检挑错，谁写的 bug 谁返工。
+
+[![Stars](https://img.shields.io/github/stars/zhixunsun19-beep/RageSwarm?style=flat-square&color=f5b301)](https://github.com/zhixunsun19-beep/RageSwarm/stargazers)
+[![Skill](https://img.shields.io/badge/Agent_Skill-Codex_%2B_Cursor-7354df?style=flat-square)](rageswarm/SKILL.md)
+[![Experimental](https://img.shields.io/badge/0.2.3-experimental-e45735?style=flat-square)](CHANGELOG.md)
+
+也受够了「已修复，再试试」？给 RageSwarm 点个 ⭐
+
+</div>
+
+## 开一局
+
+装好后，把这句话发到项目对话框里。
 
 ```text
-$rageswarm --swarm Fix CSV export. Keep IDs 001 and 1 distinct, add a regression test and verify independently.
+$rageswarm --swarm --rage 5 --language zh 修好购物车。连点两次结账竟然下了两单！用模拟支付复现，别碰真实订单。
 ```
 
-| Step | Example |
+**玩法示例** · 假设第一版只把按钮变灰了
+
+> 🧑‍💻 **开发 A**　提交后禁用按钮，修好了。
+>
+> 🔍 **质检 B**　我把同一笔请求重发了一次。两张订单，两个订单号。
+>
+> 🔥 **主管**　你把按钮管住了，服务器还在买一送一？！A，拿同一个请求编号重试两次，把订单数贴出来。
+>
+> 🧑‍💻 **开发 A**　第二版已提交。重复请求返回原订单。
+>
+> ✅ **质检 B**　同一编号发两次，只有一单。换新编号再下单，正常生成第二单。
+
+你还可以中途喊 **`SHOW ME PROOF`**，让主管把刚才的测试输入、结果和证据拿出来。
+
+## 怎么带队
+
+| 你说 | 主管怎么做 |
 | --- | --- |
-| Define C1 | Read the export as text. The two IDs must be `001` and `1`, in order. |
-| Assign | A edits the exporter, B prepares edge cases, C checks the output independently. |
-| Return v1 | C finds two copies of `1`. A receives the input, actual result and expected result. |
-| Review v2 | Run C1 on the same input. Recheck dependent work that relied on v1. |
-| Deliver | Record the accepted revision. Strict audit checks the files on disk. |
+| `GIGA COOK` | 加测边界情况，最后再实跑一遍。 |
+| `WHO FUCKED UP` | 翻记录找出错环节。需求没说清，先澄清，不扣分。 |
+| `LOCK IN` | 别加戏，先解决当前卡点。 |
+| `CALM DOWN` | 让主管消消气，错误记录照留。 |
+| `FIRE HIM` | 确认换谁，把失败证据和试过的办法交给接手者。 |
 
-**Example correction** — “Where did the two zeros go? Row one went in as `001` and came back as `1`. Check for numeric conversion before export, preserve the string and rerun C1 on both rows.”
+**怒气值只管语气。** `--rage 0` 冷静复核，`--rage 5` 火力全开。判错了？主管得道歉、退分。同一缺陷不会反复扣分。只想看结果就用 `--silent`。
 
-This walkthrough is illustrative. Turning `--rage` up to 5 changes the tone. Acceptance criteria and scoring stay the same. Ambiguous requirements call for clarification, and the same defect is penalized only once.
+## 安装
 
-## Install and run
-
-Clone the full repository. The installers use Python files from the checkout and require Python 3.10+ on PATH.
+需要 Python 3.10+。选一条安装命令。去掉客户端选项可同时安装到两个个人技能目录。
 
 ```sh
 git clone https://github.com/zhixunsun19-beep/RageSwarm.git
 cd RageSwarm
 ```
 
-The first command previews the Cursor installation. Check the target before running the second. For Codex alone use `-CodexOnly` or `--codex-only`. Omit the client selector to install for both.
+| 系统 | 仅 Cursor | 仅 Codex |
+| --- | --- | --- |
+| PowerShell 7+ | `pwsh -File .\install.ps1 -CursorOnly` | `pwsh -File .\install.ps1 -CodexOnly` |
+| macOS / Linux | `bash install.sh --cursor-only` | `bash install.sh --codex-only` |
 
-**Windows · PowerShell 7+**
+新开会话即可试用。真实组队需要宿主授权并支持分派与回收结果，原员工返工还需要后续通信。条件不足时可用 `--solo` 单人自检。
 
-```powershell
-pwsh -File .\install.ps1 -DryRun -CursorOnly
-pwsh -File .\install.ps1 -CursorOnly
-```
-
-**macOS / Linux · Bash**
-
-```bash
-bash install.sh --dry-run --cursor-only
-bash install.sh --cursor-only
-```
-
-Start a new chat in your client and send one of these prompts. Put options before the task.
-
-```text
-$rageswarm --solo Draft acceptance criteria for this project. Leave files untouched.
-$rageswarm --swarm --rage 3 Fix duplicate exports. Assign an independent review and list failing cases.
-$rageswarm --solo --silent Repair this JSON and return only valid JSON. {"id":"001",}
-```
-
-## Who actually does the work?
-
-`--swarm` requests real workers from the host. It needs permission to assign tasks and collect results. Rework by the same worker also needs a follow-up channel. If collection is unavailable, the lead works solo and self-checks. Dispatch alone or a drafted correction cannot establish delivery.
-
-| Option | Effect |
-| --- | --- |
-| `--solo` | Run with one executor. Takes precedence over `--swarm`. |
-| `--rage auto` or `--rage 0` through `5` | Choose automatic or fixed tone intensity. |
-| `--language zh` | Dispatch in Chinese. The default is English dispatch with bilingual display. |
-| `--silent` | Hide commentary and progress for strict output formats. |
-| `--tokens` / `--no-tokens` | Control usage display. Missing host metrics appear as `N/A`. |
-
-During a run, send `SHOW ME PROOF` for evidence, `CALM DOWN` to soften the tone or `STOP COOKING` to request a stop. A worker's status remains unknown until it acknowledges the stop.
-
-## Verify the reviewed revision
-
-Run from the repository root. Substitute your ledger, delivery claim and output directory. Use `python3` if required by your system.
-
-```sh
-python -m rageswarm.scripts.audit events.jsonl
-python -m rageswarm.scripts.audit events.jsonl --verify-delivery --artifact-root ./output --claim claim.json
-```
-
-1. **Ledger audit** rebuilds state from events. Check reviews for `verified=true` and evidence references. Re-review incomplete historical records instead of bulk-editing them. When upstream work changes, dependents marked `pending_recheck` stop counting as passed.
-2. **Strict delivery audit** also checks claimed task revisions and artifact manifests, then computes SHA-256 from the actual files. A wrong revision or a later edit can fail delivery even after tests passed. See the [event protocol](rageswarm/references/protocol.md) for claim fields.
-
-Exit `0` means the selected checks passed. Exit `1` means a failed or incomplete audit. Exit `2` indicates an argument, input or parsing error. Audit does not rerun product tests.
-
-## Validation and development
-
-Short Cursor runs exercised three workers, same-worker follow-up and independent QA. Strict delivery checks were tested with local fixtures. Real worker handoff and sustained operation still need validation.
-
-```sh
-python -m unittest discover -s tests
-python scripts/validate_skill.py
-python dashboard/server.py
-```
-
-The last command starts the [local dashboard](http://localhost:8765) for sample replay. Review logs, paths and evidence before sharing. Keep private reproduction inputs local.
-
-## Update and uninstall
-
-Install targets are `~/.cursor/skills/rageswarm` and `~/.codex/skills/rageswarm`. Update the checkout and rerun the installer. Back up and move aside any unmanaged, modified or incomplete installation that blocks the update. Clients update separately. A failure on the second leaves the first updated.
-
-```powershell
-pwsh -File .\uninstall.ps1 -DryRun -CursorOnly
-pwsh -File .\uninstall.ps1 -CursorOnly
-```
-
-```bash
-bash uninstall.sh --dry-run --cursor-only
-bash uninstall.sh --cursor-only
-```
-
-Updates and uninstalls retain the previous tree under `rageswarm-backup-*/previous` in the client root. Restore only when the destination `skills/rageswarm` is absent. The separate [`$xqc` skill](xqc/SKILL.md) is untouched.
-
-[Team commands](rageswarm/references/team.md) · [Privacy](docs/privacy.md) · [Changelog](CHANGELOG.md) · [Draft MIT license](LICENSE)
-
-Unofficial project. No affiliation with or endorsement by xQc. Public release still requires owner confirmation.
+[完整指南](docs/guide.md) · [全部口令](rageswarm/references/team.md) · [隐私](docs/privacy.md) · [MIT 许可草案](LICENSE) · [反馈玩法](https://github.com/zhixunsun19-beep/RageSwarm/issues)
