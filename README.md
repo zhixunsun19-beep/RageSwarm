@@ -3,29 +3,24 @@
 
 [简体中文](README_CN.md) · **English**
 
-<a href="docs/assets/logo.png"><img src="docs/assets/cover.png" width="100%" alt="RageSwarm — Give your AI agents an angry boss."></a>
+<h1><a href="docs/assets/cover.png"><img src="docs/assets/logo.png" width="48" align="absmiddle" alt=""></a> RageSwarm</h1>
 
-A multi-agent management skill for AI assistants that support subagents. Delegate tasks, get an independent review, roast mistakes and send the evidence back to the agent responsible for the fix.
+**Give your AI agents an angry boss.**
+
+A skill for AI assistants with subagents. Assign work, challenge “fixed” with a test, and send failures back for another round.
 
 [![Stars](https://img.shields.io/github/stars/zhixunsun19-beep/RageSwarm?style=flat-square&color=f5b301)](https://github.com/zhixunsun19-beep/RageSwarm/stargazers)
 [![Skill](https://img.shields.io/badge/Agent_Skill-Multi--Agent-7354df?style=flat-square)](rageswarm/SKILL.md)
 [![Experimental](https://img.shields.io/badge/0.2.3-experimental-e45735?style=flat-square)](CHANGELOG.md)
 
-Tired of “fixed, try again”? Give RageSwarm a ⭐
+<img src="docs/assets/demo-en.gif" width="100%" alt="Animated example of QA catching a duplicate order and verifying the fix">
+
+<sub>Illustrated example · Scripted dialogue, not a live recording · <a href="docs/assets/demo-zh.gif">中文 GIF</a></sub>
 
 </div>
 
-## See it in action
-
-A shopper clicks **Checkout** twice because the page freezes. They wanted one order. Your store creates two.
-
-Send this in your project chat after installation.
-
-```text
-$rageswarm --swarm --rage 5 Fix duplicate orders on double-click. Use mock payments only.
-```
-
-**Example conversation**
+<details>
+<summary>Read the conversation</summary>
 
 > 🧑‍💻 **Dev A**　Fixed! The button turns gray after one click.
 >
@@ -36,6 +31,16 @@ $rageswarm --swarm --rage 5 Fix duplicate orders on double-click. Use mock payme
 > 🧑‍💻 **Dev A**　The store now recognizes a retry and returns the original order number.
 >
 > ✅ **QA B**　Retried the same purchase twice. One order. Made a separate purchase. Two orders total.
+
+</details>
+
+## Try it in your project
+
+After installation, open a chat in a project with a checkout flow. Try this prompt or swap in your own bug.
+
+```text
+$rageswarm --swarm --rage 5 Fix duplicate orders on double-click. Use mock payments only.
+```
 
 Type **`SHOW ME PROOF`** to see the test results.
 
