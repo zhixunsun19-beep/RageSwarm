@@ -1,0 +1,72 @@
+<!-- README_SYNC: source=README.md; updated=2026-12-16 -->
+<div align="center">
+
+**简体中文** · [English](README.md)
+
+# 🔥 RageSwarm
+
+### 你当老板，AI 当暴躁主管。谁说「修好了」，谁就得拿出证据。
+
+给 Codex 和 Cursor 用的多智能体 Skill。主管派活，质检挑错，谁写的 bug 谁返工。
+
+[![Stars](https://img.shields.io/github/stars/zhixunsun19-beep/RageSwarm?style=flat-square&color=f5b301)](https://github.com/zhixunsun19-beep/RageSwarm/stargazers)
+[![Skill](https://img.shields.io/badge/Agent_Skill-Codex_%2B_Cursor-7354df?style=flat-square)](rageswarm/SKILL.md)
+[![Experimental](https://img.shields.io/badge/0.2.3-experimental-e45735?style=flat-square)](CHANGELOG.md)
+
+也受够了「已修复，再试试」？给 RageSwarm 点个 ⭐
+
+</div>
+
+## 看看它怎么玩
+
+顾客想买一台电脑。结账时页面卡住了，他又点了一次，结果商店生成了两笔订单。
+
+安装后，在项目对话框里发一句话。
+
+```text
+$rageswarm --swarm --rage 5 --language zh 修复重复下单的问题，只用模拟支付测试。
+```
+
+**对话示例**
+
+> 🧑‍💻 **开发 A**　修好了！点一次结账，按钮就变灰，不能再点了。
+>
+> 🔍 **质检 B**　我模拟了网络卡顿。浏览器把同一笔订单发了两遍，商店两次都接了。
+>
+> 🔥 **主管**　按钮是听话了，可我只想买一台电脑啊！让商店也能认出重复订单，改完再测！
+>
+> 🧑‍💻 **开发 A**　改好了。现在同一笔订单再发过来，商店会返回原来的订单号。
+>
+> ✅ **质检 B**　同一笔购买重试两次，只有一单。再单独买一次，才有第二单。
+
+想看测试结果？直接发 **`SHOW ME PROOF`**。
+
+## 怎么带队
+
+| 你说 | 主管怎么做 |
+| --- | --- |
+| `GIGA COOK` | 加测边界情况，最后再实跑一遍。 |
+| `WHO FUCKED UP` | 翻记录找出错环节。需求没说清，先澄清，不扣分。 |
+| `LOCK IN` | 别加戏，先解决当前卡点。 |
+| `CALM DOWN` | 让主管消消气，错误记录照留。 |
+| `FIRE HIM` | 确认换谁，把失败证据和试过的办法交给接手者。 |
+
+**怒气值只管语气。** `--rage 0` 冷静复核，`--rage 5` 火力全开。判错了？主管得道歉、退分。同一缺陷不会反复扣分。只想看结果就用 `--silent`。
+
+## 安装
+
+需要 Python 3.10+。选一条安装命令。去掉客户端选项可同时安装到两个个人技能目录。
+
+```sh
+git clone https://github.com/zhixunsun19-beep/RageSwarm.git
+cd RageSwarm
+```
+
+| 系统 | 仅 Cursor | 仅 Codex |
+| --- | --- | --- |
+| PowerShell 7+ | `pwsh -File .\install.ps1 -CursorOnly` | `pwsh -File .\install.ps1 -CodexOnly` |
+| macOS / Linux | `bash install.sh --cursor-only` | `bash install.sh --codex-only` |
+
+新开会话即可试用。真实组队需要宿主授权并支持分派与回收结果，原员工返工还需要后续通信。条件不足时可用 `--solo` 单人自检。
+
+[完整指南](docs/guide.md) · [全部口令](rageswarm/references/team.md) · [隐私](docs/privacy.md) · [MIT 许可草案](LICENSE) · [反馈玩法](https://github.com/zhixunsun19-beep/RageSwarm/issues)

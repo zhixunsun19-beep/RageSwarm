@@ -1,70 +1,72 @@
 <!-- README_SYNC: source=README.md; updated=2026-12-16 -->
 <div align="center">
 
-**简体中文** · [English](README_EN.md)
+[简体中文](README_CN.md) · **English**
 
 # 🔥 RageSwarm
 
-### 你当老板，AI 当暴躁主管。谁说「修好了」，谁就得拿出证据。
+### Stop yelling at your AI. Let another AI do it for you.
 
-给 Codex 和 Cursor 用的多智能体 Skill。主管派活，质检挑错，谁写的 bug 谁返工。
+A Codex and Cursor skill that assigns work, checks the result and sends bugs back to the agent that wrote them.
 
 [![Stars](https://img.shields.io/github/stars/zhixunsun19-beep/RageSwarm?style=flat-square&color=f5b301)](https://github.com/zhixunsun19-beep/RageSwarm/stargazers)
 [![Skill](https://img.shields.io/badge/Agent_Skill-Codex_%2B_Cursor-7354df?style=flat-square)](rageswarm/SKILL.md)
 [![Experimental](https://img.shields.io/badge/0.2.3-experimental-e45735?style=flat-square)](CHANGELOG.md)
 
-也受够了「已修复，再试试」？给 RageSwarm 点个 ⭐
+Tired of “fixed, try again”? Give RageSwarm a ⭐
 
 </div>
 
-## 开一局
+## See it in action
 
-装好后，把这句话发到项目对话框里。
+A shopper clicks **Checkout** twice because the page freezes. They wanted one order. Your store creates two.
+
+Send this in your project chat after installation.
 
 ```text
-$rageswarm --swarm --rage 5 --language zh 修好购物车。连点两次结账竟然下了两单！用模拟支付复现，别碰真实订单。
+$rageswarm --swarm --rage 5 Fix duplicate orders on double-click. Use mock payments only.
 ```
 
-**玩法示例** · 假设第一版只把按钮变灰了
+**Example conversation**
 
-> 🧑‍💻 **开发 A**　提交后禁用按钮，修好了。
+> 🧑‍💻 **Dev A**　Fixed! The button turns gray after one click.
 >
-> 🔍 **质检 B**　我把同一笔请求重发了一次。两张订单，两个订单号。
+> 🔍 **QA B**　I simulated a slow connection. The browser sent the same order twice, and the store accepted both.
 >
-> 🔥 **主管**　你把按钮管住了，服务器还在买一送一？！A，拿同一个请求编号重试两次，把订单数贴出来。
+> 🔥 **Lead**　Great, the button works. Now tell the store I only wanted ONE laptop! Fix it and rerun that test.
 >
-> 🧑‍💻 **开发 A**　第二版已提交。重复请求返回原订单。
+> 🧑‍💻 **Dev A**　The store now recognizes a retry and returns the original order number.
 >
-> ✅ **质检 B**　同一编号发两次，只有一单。换新编号再下单，正常生成第二单。
+> ✅ **QA B**　Retried the same purchase twice. One order. Made a separate purchase. Two orders total.
 
-你还可以中途喊 **`SHOW ME PROOF`**，让主管把刚才的测试输入、结果和证据拿出来。
+Type **`SHOW ME PROOF`** to see the test results.
 
-## 怎么带队
+## Call the shots
 
-| 你说 | 主管怎么做 |
+| You say | What the lead does |
 | --- | --- |
-| `GIGA COOK` | 加测边界情况，最后再实跑一遍。 |
-| `WHO FUCKED UP` | 翻记录找出错环节。需求没说清，先澄清，不扣分。 |
-| `LOCK IN` | 别加戏，先解决当前卡点。 |
-| `CALM DOWN` | 让主管消消气，错误记录照留。 |
-| `FIRE HIM` | 确认换谁，把失败证据和试过的办法交给接手者。 |
+| `GIGA COOK` | Checks edge cases and runs a final test. |
+| `WHO FUCKED UP` | Traces the failure. Ambiguous requirements get clarification without a penalty. |
+| `LOCK IN` | Drops side quests and tackles the blocker. |
+| `CALM DOWN` | Dials down the rant and keeps the record. |
+| `FIRE HIM` | Confirms who to replace and hands over failed checks and attempted fixes. |
 
-**怒气值只管语气。** `--rage 0` 冷静复核，`--rage 5` 火力全开。判错了？主管得道歉、退分。同一缺陷不会反复扣分。只想看结果就用 `--silent`。
+**Rage changes the delivery, not the verdict.** Choose `--rage 0` for calm review or `--rage 5` for full volume. Wrong call? The lead apologizes and restores the points. No double penalty for the same defect. Use `--silent` for results only.
 
-## 安装
+## Install
 
-需要 Python 3.10+。选一条安装命令。去掉客户端选项可同时安装到两个个人技能目录。
+Requires Python 3.10+. Pick one command. Omit the client selector to install for both.
 
 ```sh
 git clone https://github.com/zhixunsun19-beep/RageSwarm.git
 cd RageSwarm
 ```
 
-| 系统 | 仅 Cursor | 仅 Codex |
+| Platform | Cursor only | Codex only |
 | --- | --- | --- |
 | PowerShell 7+ | `pwsh -File .\install.ps1 -CursorOnly` | `pwsh -File .\install.ps1 -CodexOnly` |
 | macOS / Linux | `bash install.sh --cursor-only` | `bash install.sh --codex-only` |
 
-新开会话即可试用。真实组队需要宿主授权并支持分派与回收结果，原员工返工还需要后续通信。条件不足时可用 `--solo` 单人自检。
+Start a new chat. Swarms require host permission, delegation and result collection. Same-worker repairs require follow-up messaging. Use `--solo` for self-review.
 
-[完整指南](docs/guide.md) · [全部口令](rageswarm/references/team.md) · [隐私](docs/privacy.md) · [MIT 许可草案](LICENSE) · [反馈玩法](https://github.com/zhixunsun19-beep/RageSwarm/issues)
+[Full guide](docs/guide.md) · [All commands](rageswarm/references/team.md) · [Privacy](docs/privacy.md) · [Draft MIT license](LICENSE) · [Share feedback](https://github.com/zhixunsun19-beep/RageSwarm/issues)
