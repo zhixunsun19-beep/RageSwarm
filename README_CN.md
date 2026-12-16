@@ -3,24 +3,31 @@
 
 **简体中文** · [English](README.md)
 
-<h1><a href="docs/assets/cover.png"><img src="docs/assets/logo.png" width="48" align="absmiddle" alt=""></a> RageSwarm</h1>
+<a href="docs/assets/logo.png"><img src="docs/assets/cover.png" width="100%" alt="RageSwarm — Give your AI agents an angry boss."></a>
 
-**给你的 AI 员工配一个暴躁老板。**
+### 给你的 AI 员工配一个暴躁老板。
 
-适用于支持子智能体的 AI 助手。主管派活，质检复测，谁说「修好了」谁就得拿出证据。
+面向支持子智能体的 AI 助手的多智能体管理 Skill。主管分派任务，质检独立验收，发现问题就带着证据找原员工返工。
 
 [![Stars](https://img.shields.io/github/stars/zhixunsun19-beep/RageSwarm?style=flat-square&color=f5b301)](https://github.com/zhixunsun19-beep/RageSwarm/stargazers)
 [![Skill](https://img.shields.io/badge/Agent_Skill-Multi--Agent-7354df?style=flat-square)](rageswarm/SKILL.md)
 [![Experimental](https://img.shields.io/badge/0.2.3-experimental-e45735?style=flat-square)](CHANGELOG.md)
 
-<img src="docs/assets/demo-zh.gif" width="100%" alt="动画示例，质检发现重复下单，主管要求返工，复测通过">
-
-<sub>玩法动画 · 示例对话，非实机录屏 · <a href="docs/assets/demo-en.gif">English GIF</a></sub>
+也受够了「已修复，再试试」？给 RageSwarm 点个 ⭐
 
 </div>
 
-<details>
-<summary>展开查看文字版对话</summary>
+## 看看它怎么玩
+
+顾客想买一台电脑。结账时页面卡住了，他又点了一次，结果商店生成了两笔订单。
+
+安装后，在项目对话框里发一句话。
+
+```text
+$rageswarm --swarm --rage 5 --language zh 修复重复下单的问题，只用模拟支付测试。
+```
+
+**对话示例**
 
 > 🧑‍💻 **开发 A**　修好了！点一次结账，按钮就变灰，不能再点了。
 >
@@ -31,16 +38,6 @@
 > 🧑‍💻 **开发 A**　改好了。现在同一笔订单再发过来，商店会返回原来的订单号。
 >
 > ✅ **质检 B**　同一笔购买重试两次，只有一单。再单独买一次，才有第二单。
-
-</details>
-
-## 在你的项目里试试
-
-安装后，打开带结账功能的项目，在对话框里试试这条指令。也可以把任务换成你遇到的问题。
-
-```text
-$rageswarm --swarm --rage 5 --language zh 修复重复下单的问题，只用模拟支付测试。
-```
 
 想看测试结果？直接发 **`SHOW ME PROOF`**。
 
